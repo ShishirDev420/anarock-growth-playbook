@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANAROCK | BSM Growth Playbook — KDMC &amp; Navi Mumbai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-deep:#050408;
+  --bg-section:#08060d;
+  --brand-purple:#9f5295;
+  --brand-purple-light:#d46be0;
+  --brand-purple-glow:rgba(159,82,149,.4);
+  --brand-purple-deep:#863bff;
+  --gold:#C9A84C;
+  --gold-light:#E8D5A0;
+  --gold-glow:rgba(201,168,76,.25);
+  --card-bg:rgba(20,16,26,.55);
+  --card-border:rgba(159,82,149,.15);
+  --text-primary:rgba(255,255,255,.98);
+  --text-secondary:rgba(255,255,255,.7);
+  --text-muted:rgba(255,255,255,.4);
+  --font-head:'Space Grotesk',sans-serif;
+  --font-body:'Plus Jakarta Sans',sans-serif;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --shadow-card:0 20px 45px rgba(0,0,0,.5),0 0 15px var(--brand-purple-glow);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg-deep);
+  color:var(--text-primary);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-4;
+  background:
+    radial-gradient(circle at 15% 15%,rgba(67,183,255,.08),transparent 35%),
+    radial-gradient(circle at 85% 15%,rgba(159,82,149,.12),transparent 35%),
+    linear-gradient(135deg,#040306,#08070d,#050408);
+}
+
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg-deep);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;
+  transition:opacity .8s ease,visibility .8s ease;
+}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#loader .spinner{
+  width:3px;height:48px;
+  background:linear-gradient(to top,var(--brand-purple),var(--gold));
+  border-radius:4px;animation:loaderPulse 1.2s ease-in-out infinite;
+}
+@keyframes loaderPulse{0%,to{transform:scaleY(.4);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+#loader p{font-family:var(--font-head);font-size:11px;color:var(--text-muted);letter-spacing:3px;text-transform:uppercase;font-weight:500}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:3px;z-index:1100;
+  background:linear-gradient(90deg,var(--brand-purple),var(--brand-purple-light),var(--gold));
+  width:0;transition:width .1s linear;
+}
+
+#canvas-container{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+}
+
+nav{
+  position:fixed;top:0;left:0;width:100%;height:75px;z-index:1000;
+  background:rgba(5,4,8,.4);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 50px;transition:all .3s ease;
+}
+nav.scrolled{height:65px;background:rgba(5,4,8,.7);border-bottom:1px solid rgba(159,82,149,.15)}
+.nav-left{display:flex;align-items:center;gap:14px}
+.nav-logo-svg{height:28px;width:auto;filter:drop-shadow(0 0 10px var(--brand-purple-glow))}
+.nav-title{font-family:var(--font-head);font-weight:700;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--text-primary)}
+.nav-center{display:flex;gap:32px}
+.nav-center a{
+  text-decoration:none;color:var(--text-secondary);font-size:13px;font-weight:500;
+  letter-spacing:.5px;transition:color .3s;position:relative;padding:6px 0;
+}
+.nav-center a::after{
+  content:'';position:absolute;bottom:0;left:0;width:0;height:1.5px;
+  background:linear-gradient(90deg,var(--brand-purple-light),var(--gold));
+  transition:width .3s ease;
+}
+.nav-center a:hover{color:var(--text-primary)}
+.nav-center a:hover::after{width:100%}
+.nav-right a{
+  text-decoration:none;color:var(--bg-deep);background:var(--text-primary);
+  font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:10px 24px;border-radius:6px;transition:all .3s;border:1px solid transparent;
+  box-shadow:0 4px 15px rgba(255,255,255,.1);
+}
+.nav-right a:hover{background:transparent;color:var(--text-primary);border-color:rgba(255,255,255,.25);box-shadow:0 0 20px var(--brand-purple-glow)}
+
+.scroll-container{position:relative;z-index:1;pointer-events:none}
+.scroll-container>*{pointer-events:auto}
+
+/*── Hero ───*/
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:120px 40px 40px;position:relative;
+}
+.hero-inner{text-align:center;max-width:980px}
+.hero-badge{
+  display:inline-block;
+  border:1px solid rgba(159,82,149,.25);color:var(--brand-purple-light);
+  font-family:var(--font-head);font-size:11px;font-weight:600;
+  letter-spacing:2.5px;text-transform:uppercase;
+  padding:8px 20px;border-radius:100px;margin-bottom:28px;
+  background:rgba(159,82,149,.06);backdrop-filter:blur(10px);
+}
+.hero-logo{margin-bottom:24px;display:inline-block}
+.hero-logo svg{height:72px;width:auto;filter:drop-shadow(0 0 40px var(--brand-purple-glow))}
+.hero h1{
+  font-family:var(--font-head);
+  font-size:clamp(38px,6vw,76px);font-weight:700;
+  line-height:1.08;letter-spacing:-2.5px;margin-bottom:24px;
+}
+.hero h1 .gradient-text{
+  background:linear-gradient(135deg,var(--text-primary) 0%,var(--brand-purple-light) 50%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero p{
+  font-size:16px;color:var(--text-secondary);line-height:1.75;
+  max-width:650px;margin:0 auto 44px;font-weight:300;letter-spacing:.3px;
+}
+.hero-scroll-indicator{
+  position:absolute;bottom:40px;left:50%;transform:translate(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:var(--text-muted);font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  animation:floatUp 2s ease-in-out infinite;
+}
+.hero-scroll-indicator .line{width:1px;height:40px;background:linear-gradient(to bottom,var(--brand-purple),transparent)}
+@keyframes floatUp{0%,to{transform:translate(-50%) translateY(0)}50%{transform:translate(-50%) translateY(-6px)}}
+
+/*── Sections ───*/
+.scroll-section{padding:100px 40px;position:relative}
+.section-header{text-align:center;max-width:720px;margin:0 auto 60px}
+.section-header h2{
+  font-family:var(--font-head);
+  font-size:clamp(30px,4vw,50px);font-weight:700;letter-spacing:-1.5px;margin-bottom:16px;
+}
+.section-header p{color:var(--text-secondary);max-width:720px;margin:0 auto;font-size:15px;line-height:1.7}
+
+/*── Mockup Sections ───*/
+.mockup-section{padding:100px 40px;position:relative}
+.mockup-container{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:center}
+.mockup-section:nth-child(odd) .mockup-container{direction:rtl}
+.mockup-section:nth-child(odd) .mockup-content,.mockup-section:nth-child(odd) .mockup-visual{direction:ltr}
+.mockup-content .module-tag{
+  display:inline-block;font-family:var(--font-head);font-size:11px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--brand-purple-light);
+  margin-bottom:16px;padding:6px 14px;
+  border:1px solid rgba(159,82,149,.25);border-radius:100px;background:rgba(159,82,149,.06);
+}
+.mockup-content h2{font-family:var(--font-head);font-size:clamp(26px,3.5vw,42px);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:16px}
+.mockup-content .tagline{color:var(--gold-light);font-size:15px;font-weight:500;margin-bottom:24px;font-style:italic}
+.mockup-content p{font-size:14px;color:var(--text-secondary);line-height:1.75;font-weight:300;margin-bottom:28px}
+.mockup-features{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:32px}
+.mockup-features li{list-style:none;font-size:13px;color:var(--text-primary);padding-left:20px;position:relative;line-height:1.5}
+.mockup-features li::before{content:'';position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:var(--brand-purple-light);box-shadow:0 0 8px var(--brand-purple-light)}
+.mockup-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--text-primary);color:var(--bg-deep);
+  padding:14px 28px;border-radius:8px;text-decoration:none;
+  font-weight:700;font-size:13px;transition:all .3s;box-shadow:0 4px 15px rgba(255,255,255,.1);
+}
+.mockup-cta:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,255,255,.15)}
+.mockup-visual{
+  position:relative;border-radius:20px;overflow:hidden;
+  background:linear-gradient(145deg,rgba(20,16,26,.9),rgba(8,6,10,.95));
+  border:1px solid rgba(159,82,149,.2);
+  box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 1px rgba(255,255,255,.06);
+}
+.mockup-visual::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 20%,rgba(159,82,149,.15),transparent 50%);
+  pointer-events:none;
+}
+.mockup-screen{padding:24px;display:flex;flex-direction:column;gap:16px}
+.mockup-topbar{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.mockup-topbar .logo-pill{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text-primary);font-family:var(--font-head)}
+.mockup-topbar .logo-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--brand-purple-light);box-shadow:0 0 8px var(--brand-purple-light)}
+.mockup-topbar .nav-pills{display:flex;gap:8px}
+.mockup-topbar .nav-pills span{font-size:10px;color:var(--text-secondary);padding:5px 12px;background:rgba(255,255,255,.04);border-radius:100px;cursor:default}
+.mockup-topbar .nav-pills span.active{background:rgba(159,82,149,.2);color:var(--text-primary);border:1px solid rgba(159,82,149,.3)}
+
+/*── Building Sections ───*/
+.building-section{min-height:80vh;display:flex;align-items:center;padding:80px 40px;position:relative}
+.building-section:first-of-type{min-height:60vh}
+.building-section:last-of-type{min-height:70vh}
+.section-content{max-width:520px;position:relative;background:rgba(5,4,8,.3);padding:24px;border-radius:12px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.section-content.left{margin-right:auto;padding-left:40px}
+.section-content.right{margin-left:auto;padding-right:40px;text-align:right}
+.section-number{font-family:var(--font-head);font-size:72px;font-weight:700;color:rgba(159,82,149,.1);line-height:1;margin-bottom:-8px;letter-spacing:-4px}
+.sec-tag{display:inline-block;font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--brand-purple-light);margin-bottom:12px}
+.section-content h2{font-family:var(--font-head);font-size:28px;font-weight:700;line-height:1.25;margin-bottom:16px;letter-spacing:-.5px}
+.section-content p{font-size:14px;color:var(--text-secondary);line-height:1.7;font-weight:300;margin-bottom:20px}
+.sec-tags{display:flex;flex-wrap:wrap;gap:6px}
+.section-content.right .sec-tags{justify-content:flex-end}
+.sec-tags span{font-size:10px;font-weight:500;padding:4px 12px;border-radius:100px;background:rgba(159,82,149,.1);color:var(--brand-purple-light);border:1px solid rgba(159,82,149,.15);letter-spacing:.5px;text-transform:uppercase}
+.sec-tags span.gold{background:rgba(201,168,76,.1);color:var(--gold-light);border-color:rgba(201,168,76,.15)}
+
+/*── Lead Dashboard ───*/
+.lead-dashboard{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;min-height:200px}
+.lead-sidebar{background:rgba(255,255,255,.03);border-radius:12px;padding:16px}
+.lead-sidebar .stat{margin-bottom:16px}
+.lead-sidebar .stat-value{font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--text-primary),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lead-sidebar .stat-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.lead-rows{display:flex;flex-direction:column;gap:10px}
+.lead-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.04)}
+.lead-row .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--brand-purple),var(--gold));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.lead-row .info{flex:1}
+.lead-row .name{font-size:12px;font-weight:600}
+.lead-row .detail{font-size:10px;color:var(--text-secondary)}
+.lead-row .score{font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(159,82,149,.15);color:var(--brand-purple-light)}
+.leaderboard-strip{display:flex;gap:8px;margin-top:12px}
+.lb-entry{flex:1;background:rgba(159,82,149,.08);border:1px solid rgba(159,82,149,.15);border-radius:8px;padding:10px 8px;text-align:center}
+.lb-entry .rank{font-size:18px;font-weight:800;color:var(--gold-light)}
+.lb-entry .lb-name{font-size:9px;color:var(--text-secondary);margin-top:2px}
+.lb-entry .lb-pts{font-size:10px;color:var(--brand-purple-light);font-weight:600}
+
+/*── Battlecard Layout ───*/
+.battlecard-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:220px}
+.bc-card{background:rgba(255,255,255,.03);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,.04)}
+.bc-card .bc-area{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.bc-card .bc-price{font-size:20px;font-weight:800;margin-bottom:4px}
+.bc-card .bc-price .u{font-size:12px;font-weight:400;color:var(--text-muted)}
+.bc-card .bc-trend{font-size:11px;font-weight:600;margin-bottom:8px}
+.bc-card .bc-trend.up{color:#4ade80}
+.bc-card .bc-trend.down{color:#f87171}
+.bc-card .bc-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:6px}
+.bc-card .bc-bar-fill{height:100%;border-radius:2px}
+.bc-card .bc-meta{font-size:9px;color:var(--text-muted)}
+.bc-badge{position:absolute;top:12px;right:12px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;background:rgba(201,168,76,.15);color:var(--gold-light);border:1px solid rgba(201,168,76,.25)}
+.bc-header-strip{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:12px}
+.bc-header-strip h4{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.bc-header-strip .bc-auto{font-size:9px;color:var(--brand-purple-light);font-weight:600}
+
+/*── Campaign Grid ───*/
+.campaign-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;min-height:220px}
+.cg-card{background:rgba(255,255,255,.03);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,.04);position:relative}
+.cg-card .cg-trigger{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;background:rgba(234,179,8,.12);color:#facc15;border:1px solid rgba(234,179,8,.25);margin-bottom:8px;display:inline-block;text-transform:uppercase;letter-spacing:.5px}
+.cg-card .cg-station{font-size:13px;font-weight:700;margin-bottom:4px}
+.cg-card .cg-radius{font-size:10px;color:var(--text-secondary);margin-bottom:8px}
+.cg-card .cg-budget{font-size:11px;color:var(--gold-light);font-weight:600}
+.cg-card .cg-status{position:absolute;bottom:12px;right:12px;font-size:9px;font-weight:600;padding:3px 8px;border-radius:4px}
+.cg-card .cg-status.live{background:rgba(16,185,129,.12);color:#10b981;border:1px solid rgba(16,185,129,.25)}
+.cg-card .cg-status.queued{background:rgba(159,82,149,.12);color:var(--brand-purple-light);border:1px solid rgba(159,82,149,.25)}
+.cg-card .cg-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:10px}
+.cg-card .cg-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--brand-purple),var(--gold))}
+
+/*── Sprint Layout ───*/
+.sprint-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;min-height:220px}
+.sprint-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding-right:4px}
+.sprint-item{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.sprint-item .deal-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--brand-purple),var(--gold));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.sprint-item .deal-info{flex:1}
+.sprint-item .deal-name{font-size:11px;font-weight:600}
+.sprint-item .deal-detail{font-size:9px;color:var(--text-secondary)}
+.sprint-item .deal-stage{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase}
+.sprint-item .deal-stage.stuck{background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.25)}
+.sprint-item .deal-stage.moving{background:rgba(16,185,129,.12);color:#10b981;border:1px solid rgba(16,185,129,.25)}
+.sprint-summary{background:rgba(255,255,255,.03);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,.04)}
+.sprint-summary .ss-title{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.sprint-stat{display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px}
+.sprint-stat .label{color:var(--text-secondary)}
+.sprint-stat .val{font-weight:700}
+.sprint-stat .val.green{color:#4ade80}
+.sprint-stat .val.gold{color:var(--gold-light)}
+.sprint-progress{margin-top:16px}
+.sprint-progress .sp-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.sprint-progress .sp-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--brand-purple),var(--gold))}
+.sprint-progress .sp-label{display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:6px}
+
+/*── Partner Layout ───*/
+.partner-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:220px}
+.partner-card{background:rgba(255,255,255,.03);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,.04);position:relative}
+.partner-card .p-rank{position:absolute;top:12px;right:12px;font-size:10px;font-weight:800;color:var(--text-muted)}
+.partner-card .p-name{font-size:12px;font-weight:700;margin-bottom:4px}
+.partner-card .p-metrics{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.partner-card .p-metric{font-size:9px;padding:3px 7px;border-radius:4px;background:rgba(159,82,149,.1);color:var(--brand-purple-light);border:1px solid rgba(159,82,149,.15)}
+.partner-card .p-score-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:8px}
+.partner-card .p-score-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--brand-purple),var(--gold))}
+.partner-card .p-badge{display:inline-block;font-size:8px;font-weight:700;padding:2px 7px;border-radius:4px;margin-top:8px;text-transform:uppercase;letter-spacing:.5px}
+.partner-card .p-badge.preferred{background:rgba(201,168,76,.12);color:var(--gold-light);border:1px solid rgba(201,168,76,.25)}
+.partner-card .p-badge.improve{background:rgba(239,68,68,.08);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.partner-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ps-card{background:rgba(255,255,255,.03);border-radius:8px;padding:10px;text-align:center}
+.ps-card .ps-val{font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--text-primary),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ps-card .ps-label{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/*── Timeline ───*/
+.timeline-week{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:0}
+.tw-day{display:flex;align-items:stretch;position:relative;padding-left:60px}
+.tw-day::before{content:'';position:absolute;left:24px;top:0;bottom:0;width:1px;background:rgba(159,82,149,.2)}
+.tw-day:last-child::before{display:none}
+.tw-dot{position:absolute;left:17px;top:18px;width:15px;height:15px;border-radius:50%;border:2px solid var(--brand-purple);background:var(--bg-deep);z-index:2}
+.tw-body{flex:1;padding:14px 20px 14px 24px;margin-bottom:0;border-bottom:1px solid rgba(255,255,255,.04)}
+.tw-day:last-child .tw-body{border-bottom:none}
+.tw-label{font-family:var(--font-head);font-size:12px;font-weight:700;color:var(--brand-purple-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.tw-task{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:4px}
+.tw-detail{font-size:12px;color:var(--text-secondary);line-height:1.6;font-weight:300}
+
+/*── CTA ───*/
+.cta-section{min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:80px 40px}
+.cta-section h2{font-family:var(--font-head);font-size:clamp(28px,4vw,52px);font-weight:700;letter-spacing:-1.5px;margin-bottom:20px;line-height:1.15}
+.cta-section p{color:var(--text-secondary);max-width:520px;margin:0 auto 36px;font-size:15px;line-height:1.7}
+.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.cta-primary{
+  background:var(--text-primary);color:var(--bg-deep);padding:16px 36px;border-radius:8px;
+  text-decoration:none;font-weight:700;font-size:14px;transition:all .3s;
+  display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 15px rgba(255,255,255,.1);
+}
+.cta-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,255,255,.15)}
+.cta-secondary{
+  background:transparent;color:var(--text-primary);padding:16px 36px;border-radius:8px;
+  text-decoration:none;font-weight:600;font-size:14px;
+  border:1px solid rgba(255,255,255,.15);transition:all .3s;display:inline-flex;align-items:center;gap:8px;
+}
+.cta-secondary:hover{border-color:rgba(255,255,255,.3);transform:translateY(-2px)}
+
+/*── Footer ───*/
+footer{padding:48px 40px;border-top:1px solid rgba(255,255,255,.04);position:relative;z-index:1}
+.footer-inner{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-muted)}
+footer a{color:var(--text-secondary);text-decoration:none}
+footer a:hover{color:var(--text-primary)}
+
+/*── Scrollbar ───*/
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:var(--brand-purple);border-radius:4px}
+
+/*── Responsive ───*/
+@media(max-width:968px){
+  nav{padding:0 24px}.nav-center{display:none}
+  .mockup-container{grid-template-columns:1fr;gap:40px}
+  .mockup-section:nth-child(odd) .mockup-container{direction:ltr}
+  .mockup-features{grid-template-columns:1fr}
+  .lead-dashboard,.battlecard-layout,.campaign-grid,.sprint-layout,.partner-layout{grid-template-columns:1fr}
+  .section-content.left,.section-content.right{padding:0;text-align:left}
+  .section-content.right .sec-tags{justify-content:flex-start}
+  .tw-day{padding-left:40px}
+  .tw-dot{left:12px}
+}
+@media(max-width:768px){
+  .hero{padding:100px 20px 40px}
+  .hero-logo svg{height:48px}
+  .building-section{padding:60px 24px}
+  .cta-buttons{flex-direction:column;align-items:center}
+  .footer-inner{flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div><p>Loading Growth Playbook</p></div>
+<div id="progress-bar"></div>
+<div id="canvas-container"></div>
+
+<nav id="navbar">
+  <div class="nav-left">
+    <svg class="nav-logo-svg" viewBox="0 0 923 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 0 C3.91819241 1.9590962 5.89540711 3.67528387 8.921875 6.76171875 C9.61739471 7.46504082 9.61739471 7.46504082 10.32696533 8.18257141 C11.80617025 9.67951598 13.27852701 11.18295749 14.75 12.6875 C16.20797061 14.17337784 17.66747816 15.65765691 19.13018799 17.13887024 C20.46876681 18.49508167 21.80241101 19.85615843 23.13574219 21.2175293 C25.27988807 23.30045042 27.42999146 25.25382694 29.69433594 27.1965332 C34.82443433 31.64456598 39.56638808 36.46069957 44.34375 41.28125 C45.32176419 42.26368378 46.30008251 43.24581488 47.27868652 44.22766113 C50.87498984 47.83719318 54.46576596 51.45220706 58.05670166 55.06707764 C61.10355579 58.1338075 64.15255126 61.19837914 67.20429993 64.26023865 C68.61758629 65.67991157 70.02777111 67.10266999 71.43786621 68.5255127 C75.93147945 73.03609937 80.46797131 77.4131779 85.32067871 81.53723145 C86.94597383 82.95294064 88.47589095 84.47589095 90 86 C90.33 59.27 90.66 32.54 91 5 C99.25 5 107.5 5 116 5 C116 51.2 116 97.4 116 145 C108.1270025 138.25171643 108.1270025 138.25171643 105.39477539 135.49243164 C104.47330467 134.56600609 104.47330467 134.56600609 103.53321838 133.62086487 C102.89448288 132.97383102 102.25574738 132.32679718 101.59765625 131.66015625 C100.91626083 130.97497421 100.23486542 130.28979218 99.53282166 129.58384705 C96.64832015 126.68316355 93.76984634 123.77652617 90.89086914 120.87036133 C88.77441453 118.73568003 86.65485374 116.60411672 84.53515625 114.47265625 C83.89844498 113.82764664 83.2617337 113.18263702 82.60572815 112.51808167 C79.5085487 109.40433341 76.36523413 106.40751754 73.03881836 103.53881836 C68.77178051 99.85376227 64.80531497 95.91483245 60.84375 91.90625 C60.0971814 91.15589478 59.35061279 90.40553955 58.5814209 89.63244629 C55.42298888 86.45783496 52.27060721 83.27724084 49.11767578 80.09716797 C46.79930255 77.76059639 44.4778448 75.42712001 42.15625 73.09375 C41.45705444 72.3862561 40.75785889 71.67876221 40.03747559 70.9498291 C39.36317505 70.27222534 38.68887451 69.59462158 37.99414062 68.89648438 C37.41426392 68.31137085 36.83438721 67.72625732 36.23693848 67.12341309 C32.92185459 63.97657084 29.43989276 61.00990616 26 58 C25.67 85.06 25.34 112.12 25 140 C16.75 140 8.5 140 0 140 C0 93.8 0 47.6 0 0 Z " fill="#000000" transform="translate(151,12)"/>
+      <path d="M0 0 C12.85150182 -0.38943945 24.82674618 2.04306298 36.16015625 8.15234375 C37.01222656 8.60609375 37.86429688 9.05984375 38.7421875 9.52734375 C54.71684775 18.55756644 65.76502637 33.21170222 70.99707031 50.78051758 C76.14005673 69.86603749 73.31667603 88.65981736 64.07421875 105.96484375 C54.20447969 122.40098064 39.33499538 133.30494258 21 138.4609375 C20.06285156 138.68910156 19.12570312 138.91726562 18.16015625 139.15234375 C17.39445313 139.343125 16.62875 139.53390625 15.83984375 139.73046875 C-3.62843673 142.79544585 -22.67901593 138.21754937 -38.83984375 127.0859375 C-52.89599347 116.17289903 -62.23931585 101.60770301 -65.83984375 84.15234375 C-66.06671875 83.05921875 -66.29359375 81.96609375 -66.52734375 80.83984375 C-68.21872112 60.88159083 -64.47796079 41.75315962 -51.50390625 26.00390625 C-50.95476563 25.39289062 -50.405625 24.781875 -49.83984375 24.15234375 C-49.14632812 23.35570313 -48.4528125 22.5590625 -47.73828125 21.73828125 C-35.36102391 8.39342073 -18.07450425 0.96960889 0 0 Z M-31.83984375 38.15234375 C-41.37985582 49.56524163 -44.97719775 62.43173344 -43.83984375 77.15234375 C-41.30862957 90.23536642 -34.78782012 101.41938362 -23.83984375 109.15234375 C-11.72540213 116.24410944 0.08221436 118.94347838 14.03515625 116.6875 C25.1916623 113.66594628 36.20688027 107.31291337 42.30712891 97.26269531 C49.20695324 84.87629885 52.27503202 73.00700732 49.51171875 58.82421875 C45.70035026 46.38026352 38.4541594 36.06528229 27.19921875 29.3984375 C7.41618085 19.05843658 -16.09026602 21.35497706 -31.83984375 38.15234375 Z " fill="#000000" transform="translate(589.83984375,13.84765625)"/>
+      <path d="M0 0 C71.57328386 0 71.57328386 0 84.1953125 12.10546875 C93.82090604 22.4236788 96.55491876 33.00485241 96.2421875 46.83984375 C95.76580516 57.36506352 91.34443467 66.88989131 83.68359375 74.21484375 C80.23121361 76.99608574 77.42083819 79.18169587 73 80 C75.70293535 85.91800583 78.84087761 91.50231835 82.3125 97 C82.72081055 97.64670654 83.12912109 98.29341309 83.54980469 98.9597168 C84.4799625 100.43088129 85.41049141 101.9018112 86.34130859 103.37255859 C89.41999603 108.24933724 92.47943507 113.13775292 95.52084351 118.0378418 C96.25541971 119.21849119 96.99257478 120.39754006 97.73233032 121.57495117 C98.77828071 123.24009549 99.81510587 124.9109611 100.8515625 126.58203125 C101.45822754 127.55374268 102.06489258 128.5254541 102.68994141 129.52661133 C104 132 104 132 104 135 C94.75183714 137.06996435 85.00394204 138.61741596 76 135 C68.89990235 129.11071423 65.00382014 119.58384992 61.05078125 111.46484375 C60.70764389 110.76668549 60.36450653 110.06852722 60.01097107 109.34921265 C57.99259636 105.19622882 56.17592973 101.03771009 54.58822632 96.69998169 C52.87749564 93.48966823 50.32829027 90.79495552 48 88 C40.41 87.67 32.82 87.34 25 87 C25 102.84 25 118.68 25 135 C16.75 135 8.5 135 0 135 C0 90.45 0 45.9 0 0 Z M25 22 C25 35.86 25 49.72 25 64 C32.425 64.12375 32.425 64.12375 40 64.25 C41.54558594 64.28641602 43.09117187 64.32283203 44.68359375 64.36035156 C52.70105732 64.42500853 59.30476011 64.41236655 65.50341797 58.5871582 C70.66402746 52.85059603 71.45403548 47.47122314 71.31640625 40.01171875 C70.73015773 34.43150131 68.62236577 30.71507239 64.8125 26.6875 C56.34787705 21.60872623 48.11521423 21.62094601 38.4375 21.8125 C34.003125 21.874375 29.56875 21.93625 25 22 Z " fill="#000000" transform="translate(418,17)"/>
+      <path d="M0 0 C8.25 0 16.5 0 25 0 C25.33 20.13 25.66 40.26 26 61 C32.12362923 54.3196772 37.86861589 47.97226066 43.48828125 40.98046875 C47.10955901 36.68336933 50.97999731 32.6357683 54.84033203 28.55419922 C58.26850841 24.91077604 61.55111119 21.21468572 64.6875 17.3125 C65.409375 16.4565625 66.13125 15.600625 66.875 14.71875 C69.10830568 11.99014425 69.10830568 11.99014425 70.9375 8.65625 C73.41044658 4.77603105 75.67432026 1.83733785 80 0 C89.88086565 -1.49987485 100.07726327 -0.73258255 110 0 C107.15093326 4.52737684 104.0025061 8.32764865 100.3125 12.1875 C96.5734727 16.16216362 92.97102575 20.17053073 89.5625 24.4375 C84.98548893 30.14000559 80.02185282 35.4320965 75.0234375 40.76171875 C72.09077865 43.89067216 69.22404134 47.06787164 66.4375 50.328125 C65.46123897 51.46355902 64.45995204 52.57785131 63.4375 53.671875 C61.8276251 55.38123616 61.8276251 55.38123616 60 58 C60.3604566 61.01863549 61.51142175 63.03744307 63.265625 65.4765625 C63.97235352 66.46849609 63.97235352 66.46849609 64.69335938 67.48046875 C65.20705078 68.18816406 65.72074219 68.89585938 66.25 69.625 C66.78431641 70.37136719 67.31863281 71.11773437 67.86914062 71.88671875 C69.57277414 74.26268261 71.28537758 76.63195692 73 79 C74.08866189 80.5077257 75.17720557 82.01553676 76.265625 83.5234375 C77.88959968 85.77198008 79.51441254 88.01989547 81.14160156 90.26611328 C85.29406148 96.00264144 89.38773428 101.77845196 93.45629883 107.57470703 C96.14189694 111.39317333 98.85553679 115.18847295 101.60546875 118.9609375 C102.20294922 119.78142578 102.80042969 120.60191406 103.41601562 121.44726562 C104.57410179 123.03436717 105.73542964 124.61910969 106.90039062 126.20117188 C107.42181641 126.91595703 107.94324219 127.63074219 108.48046875 128.3671875 C108.94348389 128.99737793 109.40649902 129.62756836 109.88354492 130.27685547 C111 132 111 132 112 135 C86.627988 137.67010221 86.627988 137.67010221 79.61083984 133.62158203 C75.77653842 129.87997121 73.53722246 125.23322233 71.25292969 120.44189453 C69.14119484 116.3262336 66.33780169 112.74840947 63.5625 109.0625 C62.48141221 107.57506556 61.40330096 106.08546334 60.328125 104.59375 C59.78736328 103.84738281 59.24660156 103.10101563 58.68945312 102.33203125 C55.72789201 98.24404978 52.76991867 94.15347878 49.8125 90.0625 C49.25957275 89.29881104 48.70664551 88.53512207 48.13696289 87.74829102 C47.62383545 87.03858154 47.11070801 86.32887207 46.58203125 85.59765625 C46.13061768 84.97383057 45.6792041 84.35000488 45.21411133 83.70727539 C44.11300446 82.15890613 43.05391339 80.58087009 42 79 C38.66489696 80.11170101 37.89635827 80.99468142 35.6875 83.625 C34.85798828 84.60339844 34.85798828 84.60339844 34.01171875 85.6015625 C33.34785156 86.39304687 32.68398438 87.18453125 32 88 C31.51137985 88.47316147 31.0227597 88.94632294 30.51933289 89.43382263 C26.59394834 93.43725291 25.30449296 96.29921553 25.16775513 101.89170837 C25.17684906 102.73053055 25.18594299 103.56935272 25.1953125 104.43359375 C25.18160614 105.31153091 25.16789978 106.18946808 25.15377808 107.0940094 C25.1166304 109.87570149 25.12018243 112.65559611 25.125 115.4375 C25.10686247 117.33271001 25.08605647 119.22789647 25.0625 121.12304688 C25.00580534 125.74973627 25.00425192 130.37178316 25 135 C16.75 135 8.5 135 0 135 C0 90.45 0 45.9 0 0 Z " fill="#000000" transform="translate(802,17)"/>
+      <path d="M0 0 C2.90968978 3.50504417 4.75754765 7.40855882 6.66796875 11.5078125 C7.01959579 12.25282013 7.37122284 12.99782776 7.73350525 13.76541138 C8.88914257 16.21660631 10.03832661 18.67076886 11.1875 21.125 C11.99747452 22.84622145 12.80786419 24.5672476 13.61865234 26.28808594 C15.27971924 29.81554502 16.93815959 33.34421976 18.59423828 36.87402344 C20.78611243 41.54578231 22.9836236 46.21486164 25.18359375 50.8828125 C27.81137003 56.45963503 30.4363405 62.03776591 33.05859375 67.6171875 C35.73487313 73.31150541 38.41483649 79.00407319 41.09765625 84.6953125 C44.75004482 92.44404494 48.39689791 100.1953609 52.03735352 107.94970703 C52.68282896 109.32447314 53.32850178 110.6991466 53.97436523 112.07373047 C55.84551856 116.05644629 57.71291056 120.04088141 59.57437134 124.02813721 C60.4153562 125.82761824 61.2597565 127.62550182 62.10424805 129.42333984 C62.60480713 130.49793457 63.10536621 131.5725293 63.62109375 132.6796875 C64.27742798 134.08323486 64.27742798 134.08323486 64.94702148 135.51513672 C66 138 66 138 67 142 C58.09 142 49.18 142 40 142 C38.185 138.08125 36.37 134.1625 34.5 130.125 C33.92572266 128.89023926 33.35144531 127.65547852 32.75976562 126.38330078 C32.31310547 125.41376465 31.86644531 124.44422852 31.40625 123.4453125 C30.94541016 122.45031738 30.48457031 121.45532227 30.00976562 120.43017578 C29 118 29 118 29 116 C9.86 116 -9.28 116 -29 116 C-29.33 117.65 -29.66 119.3 -30 121 C-30.70954729 122.71651665 -31.47507908 124.41060619 -32.28515625 126.08203125 C-32.68871338 126.9222583 -33.09227051 127.76248535 -33.50805664 128.62817383 C-34.02102295 129.67900146 -34.53398926 130.7298291 -35.0625 131.8125 C-36.691875 135.174375 -38.32125 138.53625 -40 142 C-48.91 142 -57.82 142 -67 142 C-65.57061865 137.71185594 -64.16483519 134.06039744 -62.19921875 130.0546875 C-61.64145752 128.91088623 -61.08369629 127.76708496 -60.5090332 126.58862305 C-60.21292145 125.98513031 -59.91680969 125.38163757 -59.61172485 124.75985718 C-58.01043254 121.49419375 -56.42286308 118.22188236 -54.8359375 114.94921875 C-54.51073624 114.27879044 -54.18553497 113.60836212 -53.85047913 112.9176178 C-50.76468509 106.54123596 -47.77814205 100.12058156 -44.8125 93.6875 C-38.7479872 80.5491346 -32.54829126 67.47714509 -26.32763672 54.41210938 C-25.51654806 52.7083588 -24.70551302 51.0045827 -23.89453125 49.30078125 C-23.49184021 48.45476349 -23.08914917 47.60874573 -22.67425537 46.73709106 C-19.79305767 40.67918267 -16.92933889 34.61320649 -14.07421875 28.54296875 C-13.68052094 27.70649811 -13.28682312 26.87002747 -12.88119507 26.00820923 C-10.60297399 21.16737891 -10.60297399 21.16737891 -8.32971191 16.32421875 C-7.30387071 14.13575751 -6.27523334 11.94863035 -5.24609375 9.76171875 C-4.94491135 9.11679977 -4.64372894 8.4718808 -4.3334198 7.80741882 C-3.03188885 5.04729945 -1.69782499 2.54673749 0 0 Z M0 53 C-2.5683121 58.51534399 -5.13167816 64.0329484 -7.69042969 69.55273438 C-8.56210964 71.43129894 -9.43515269 73.30923162 -10.30957031 75.18652344 C-11.56411444 77.88052182 -12.81378506 80.57673322 -14.0625 83.2734375 C-14.45622803 84.11619232 -14.84995605 84.95894714 -15.25561523 85.82723999 C-15.61598877 86.60789825 -15.9763623 87.38855652 -16.34765625 88.19287109 C-16.66742432 88.88126068 -16.98719238 89.56965027 -17.31665039 90.27890015 C-18.12300659 92.00117438 -18.12300659 92.00117438 -18 94 C-5.79 94 6.42 94 19 94 C17.32419376 88.94676856 17.32419376 88.94676856 15.30419922 84.10595703 C14.98401825 83.4056839 14.66383728 82.70541077 14.33395386 81.98391724 C13.99429596 81.24930267 13.65463806 80.51468811 13.3046875 79.7578125 C12.95238068 78.98944061 12.60007385 78.22106873 12.23709106 77.42941284 C11.11929018 74.99326599 9.99721593 72.55911572 8.875 70.125 C8.11299744 68.46627619 7.35127571 66.80742333 6.58984375 65.1484375 C4.72980915 61.09745775 2.86594137 57.04826219 1 53 C0.67 53 0.34 53 0 53 Z " fill="#000000" transform="translate(76,10)"/>
+      <path d="M0 0 C3.38517486 2.76212059 4.87679464 6.53853931 6.66796875 10.41015625 C7.01959579 11.15657883 7.37122284 11.9030014 7.73350525 12.67204285 C8.89093463 15.13271713 10.03918709 17.5975599 11.1875 20.0625 C11.99727332 21.78837265 12.80766546 23.51395508 13.61865234 25.23925781 C15.28055612 28.77723838 16.93891701 32.31684514 18.59423828 35.85791016 C20.78251961 40.53804626 22.98051275 45.21353385 25.18359375 49.88671875 C27.81285198 55.46476046 30.43955176 61.04398812 33.0625 66.625 C36.06585641 73.01504142 39.07329941 79.40314771 42.08273315 85.79032898 C44.74096937 91.43281753 47.39458735 97.07746746 50.04666138 102.72285461 C52.055821 106.99775105 54.07262218 111.2689545 56.0944519 115.53787231 C57.41890299 118.3368339 58.73872169 121.13796346 60.05755615 123.9395752 C60.68070541 125.26061449 61.3058762 126.5807023 61.9331665 127.89978027 C62.79403888 129.71064298 63.6472216 131.52515535 64.5 133.33984375 C64.9846875 134.36456787 65.469375 135.38929199 65.96875 136.44506836 C67 139 67 139 67 142 C58.42 142 49.84 142 41 142 C39.7625 139.545625 38.525 137.09125 37.25 134.5625 C36.86875977 133.80912354 36.48751953 133.05574707 36.09472656 132.27954102 C33.56350632 127.23717929 31.29788372 122.17023836 29 117 C10.19 117 -8.62 117 -28 117 C-33.445 128.88 -33.445 128.88 -39 141 C-40 142 -40 142 -42.50024414 142.11352539 C-43.58426514 142.10828857 -44.66828613 142.10305176 -45.78515625 142.09765625 C-46.95498047 142.09443359 -48.12480469 142.09121094 -49.33007812 142.08789062 C-50.56177734 142.07951172 -51.79347656 142.07113281 -53.0625 142.0625 C-54.91584961 142.05573242 -54.91584961 142.05573242 -56.80664062 142.04882812 C-59.87114117 142.03699608 -62.93554721 142.02051173 -66 142 C-65.37678861 137.98175724 -64.0925027 134.79205905 -62.296875 131.15234375 C-61.73589111 130.00531982 -61.17490723 128.8582959 -60.59692383 127.67651367 C-60.29670319 127.06891205 -59.99648254 126.46131042 -59.68716431 125.83529663 C-58.06878619 122.55801374 -56.47071912 119.27084105 -54.87109375 115.984375 C-54.54280075 115.31085495 -54.21450775 114.6373349 -53.87626648 113.94340515 C-50.77262492 107.56261163 -47.78115373 101.13212713 -44.8125 94.6875 C-38.74812389 81.54833231 -32.54620263 68.47667099 -26.32763672 55.40991211 C-25.51657596 53.70557859 -24.70554086 52.00123286 -23.89453125 50.296875 C-23.49184021 49.45065079 -23.08914917 48.60442657 -22.67425537 47.7325592 C-17.50923719 36.87334763 -12.38149435 25.99652356 -7.25488281 15.11914062 C-6.91471634 14.39780945 -6.57454987 13.67647827 -6.22407532 12.93328857 C-5.59344042 11.59596043 -4.96319266 10.25844963 -4.3334198 8.92071533 C-2.92271406 5.92945317 -1.49628739 2.94949637 0 0 Z M0 52 C-2.24563632 57.01548335 -4.48754282 62.03261104 -6.72607422 67.05126953 C-7.48743134 68.75680008 -8.24978911 70.46188431 -9.01318359 72.16650391 C-10.11301568 74.62284337 -11.20918798 77.08078825 -12.3046875 79.5390625 C-12.81417435 80.67379501 -12.81417435 80.67379501 -13.33395386 81.83145142 C-13.65413483 82.5517453 -13.9743158 83.27203918 -14.30419922 84.01416016 C-14.72389481 84.95347885 -14.72389481 84.95347885 -15.15206909 85.91177368 C-16.22742897 88.56009654 -17.09611877 91.2883563 -18 94 C-5.79 94 6.42 94 19 94 C17.30917136 88.91507597 17.30917136 88.91507597 15.30419922 84.01416016 C14.82392776 82.93371933 14.82392776 82.93371933 14.33395386 81.83145142 C13.99429596 81.07496307 13.65463806 80.31847473 13.3046875 79.5390625 C12.95238068 78.74849457 12.60007385 77.95792664 12.23709106 77.1434021 C11.11901816 74.63608709 9.99707198 72.13052752 8.875 69.625 C8.11302418 67.91808349 7.35130271 66.2110534 6.58984375 64.50390625 C4.72950382 60.33461729 2.86568986 56.16689753 1 52 C0.67 52 0.34 52 0 52 Z " fill="#000000" transform="translate(342,10)"/>
+      <path d="M0 0 C1.02642687 0.97285553 2.04228212 1.95943455 3 3 C1.67879172 5.93230193 0.25361803 7.98664899 -2.0390625 10.234375 C-2.61914062 10.80800781 -3.19921875 11.38164063 -3.796875 11.97265625 C-4.40015625 12.55917969 -5.0034375 13.14570312 -5.625 13.75 C-6.23601562 14.35199219 -6.84703125 14.95398438 -7.4765625 15.57421875 C-8.97988624 17.05405305 -10.48934856 18.52764676 -12 20 C-14.93356627 18.6187244 -17.48668613 17.00394678 -20.125 15.125 C-30.35787871 8.21865117 -40.77024685 6.04265438 -53 7 C-65.79198619 9.58200413 -77.06507936 15.57353249 -84.65625 26.3515625 C-91.91815781 37.8495832 -94.43795444 49.6166278 -91.9375 63.125 C-90.1327761 70.54258079 -87.2957481 77.72187622 -81.80859375 83.1796875 C-80 85 -80 85 -80 87 C-79.4225 87.27070312 -78.845 87.54140625 -78.25 87.8203125 C-75.98833002 89.00611863 -74.05953997 90.36935146 -72 91.875 C-60.63292505 99.40384185 -47.77873044 100.97797048 -34.5625 98.3046875 C-28.77913399 96.54902282 -23.91805167 94.01176393 -19.03515625 90.46484375 C-16.78091083 88.84230626 -14.3816471 87.42898826 -12 86 C-7.05 90.95 -2.1 95.9 3 101 C-2.03898315 111.07796629 -13.46214377 116.37858724 -23.75 119.8125 C-41.89904172 125.67866516 -61.20174138 124.30484592 -78.4375 116.1875 C-83.76355419 113.30855179 -88.4627335 110.00104409 -93 106 C-93.75023437 105.34386719 -94.50046875 104.68773437 -95.2734375 104.01171875 C-106.50564792 93.52704452 -115.04864986 78.11944643 -116.17700195 62.55908203 C-116.70717214 40.48625938 -113.49372977 21.85429027 -98 5 C-71.03902847 -23.13522987 -30.05991811 -23.09639751 0 0 Z " fill="#000000" transform="translate(787,31)"/>
+      <path d="M0 0 C298.65 0 597.3 0 905 0 C905 2.31 905 4.62 905 7 C606.35 7 307.7 7 0 7 C0 4.69 0 2.38 0 0 Z " fill="#000000" transform="translate(9,181)"/>
+      <path d="M0 0 C3.25375735 4.15269859 5.45282151 8.58408056 7.75 13.3125 C8.38615234 14.55676758 8.38615234 14.55676758 9.03515625 15.82617188 C11.53562778 20.98593967 12.70012066 24.28785216 11 30 C9.72647001 33.11856197 8.26781058 36.1188509 6.75 39.125 C4.12269364 44.37961273 1.72148939 49.61410155 -0.3359375 55.12109375 C-3.01087733 62.21549939 -6.15566412 69.03739487 -9.40136719 75.88354492 C-10.3713877 77.92987957 -11.33469128 79.97926746 -12.296875 82.02929688 C-15.89897302 89.68182001 -19.60612918 97.26925859 -23.45605469 104.80029297 C-25.10594009 108.21955262 -26.5025483 111.64831164 -27.875 115.1875 C-31.43637659 124.36191579 -35.72883834 133.13410382 -40 142 C-48.91 142 -57.82 142 -67 142 C-65.57061865 137.71185594 -64.16483519 134.06039744 -62.19921875 130.0546875 C-61.64145752 128.91088623 -61.08369629 127.76708496 -60.5090332 126.58862305 C-60.21292145 125.98513031 -59.91680969 125.38163757 -59.61172485 124.75985718 C-58.01043254 121.49419375 -56.42286308 118.22188236 -54.8359375 114.94921875 C-54.51073624 114.27879044 -54.18553497 113.60836212 -53.85047913 112.9176178 C-50.76468509 106.54123596 -47.77814205 100.12058156 -44.8125 93.6875 C-38.7479872 80.5491346 -32.54829126 67.47714509 -26.32763672 54.41210938 C-25.51654806 52.7083588 -24.70551302 51.0045827 -23.89453125 49.30078125 C-23.49184021 48.45476349 -23.08914917 47.60874573 -22.67425537 46.73709106 C-19.79305767 40.67918267 -16.92933889 34.61320649 -14.07421875 28.54296875 C-13.68052094 27.70649811 -13.28682312 26.87002747 -12.88119507 26.00820923 C-10.60297399 21.16737891 -10.60297399 21.16737891 -8.32971191 16.32421875 C-7.30387071 14.13575751 -6.27523334 11.94863035 -5.24609375 9.76171875 C-4.94491135 9.11679977 -4.64372894 8.4718808 -4.3334198 7.80741882 C-3.03188885 5.04729945 -1.69782499 2.54673749 0 0 Z " fill="#984F8F" transform="translate(76,10)"/>
+    </svg>
+  </div>
+  <div class="nav-center">
+    <a href="#play1">Play 1</a>
+    <a href="#play2">Play 2</a>
+    <a href="#play3">Play 3</a>
+    <a href="#play4">Play 4</a>
+    <a href="#play5">Play 5</a>
+    <a href="#timeline">Timeline</a>
+  </div>
+  <div class="nav-right"><a href="#cta">Execute</a></div>
+</nav>
+
+<div class="scroll-container">
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Business Strategy &amp; Marketing — Growth Playbook</div>
+    <div class="hero-logo">
+      <svg viewBox="0 0 923 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0 C3.91819241 1.9590962 5.89540711 3.67528387 8.921875 6.76171875 C9.61739471 7.46504082 9.61739471 7.46504082 10.32696533 8.18257141 C11.80617025 9.67951598 13.27852701 11.18295749 14.75 12.6875 C16.20797061 14.17337784 17.66747816 15.65765691 19.13018799 17.13887024 C20.46876681 18.49508167 21.80241101 19.85615843 23.13574219 21.2175293 C25.27988807 23.30045042 27.42999146 25.25382694 29.69433594 27.1965332 C34.82443433 31.64456598 39.56638808 36.46069957 44.34375 41.28125 C45.32176419 42.26368378 46.30008251 43.24581488 47.27868652 44.22766113 C50.87498984 47.83719318 54.46576596 51.45220706 58.05670166 55.06707764 C61.10355579 58.1338075 64.15255126 61.19837914 67.20429993 64.26023865 C68.61758629 65.67991157 70.02777111 67.10266999 71.43786621 68.5255127 C75.93147945 73.03609937 80.46797131 77.4131779 85.32067871 81.53723145 C86.94597383 82.95294064 88.47589095 84.47589095 90 86 C90.33 59.27 90.66 32.54 91 5 C99.25 5 107.5 5 116 5 C116 51.2 116 97.4 116 145 C108.1270025 138.25171643 108.1270025 138.25171643 105.39477539 135.49243164 C104.47330467 134.56600609 104.47330467 134.56600609 103.53321838 133.62086487 C102.89448288 132.97383102 102.25574738 132.32679718 101.59765625 131.66015625 C100.91626083 130.97497421 100.23486542 130.28979218 99.53282166 129.58384705 C96.64832015 126.68316355 93.76984634 123.77652617 90.89086914 120.87036133 C88.77441453 118.73568003 86.65485374 116.60411672 84.53515625 114.47265625 C83.89844498 113.82764664 83.2617337 113.18263702 82.60572815 112.51808167 C79.5085487 109.40433341 76.36523413 106.40751754 73.03881836 103.53881836 C68.77178051 99.85376227 64.80531497 95.91483245 60.84375 91.90625 C60.0971814 91.15589478 59.35061279 90.40553955 58.5814209 89.63244629 C55.42298888 86.45783496 52.27060721 83.27724084 49.11767578 80.09716797 C46.79930255 77.76059639 44.4778448 75.42712001 42.15625 73.09375 C41.45705444 72.3862561 40.75785889 71.67876221 40.03747559 70.9498291 C39.36317505 70.27222534 38.68887451 69.59462158 37.99414062 68.89648438 C37.41426392 68.31137085 36.83438721 67.72625732 36.23693848 67.12341309 C32.92185459 63.97657084 29.43989276 61.00990616 26 58 C25.67 85.06 25.34 112.12 25 140 C16.75 140 8.5 140 0 140 C0 93.8 0 47.6 0 0 Z " fill="#000000" transform="translate(151,12)"/>
+        <path d="M0 0 C12.85150182 -0.38943945 24.82674618 2.04306298 36.16015625 8.15234375 C37.01222656 8.60609375 37.86429688 9.05984375 38.7421875 9.52734375 C54.71684775 18.55756644 65.76502637 33.21170222 70.99707031 50.78051758 C76.14005673 69.86603749 73.31667603 88.65981736 64.07421875 105.96484375 C54.20447969 122.40098064 39.33499538 133.30494258 21 138.4609375 C20.06285156 138.68910156 19.12570312 138.91726562 18.16015625 139.15234375 C17.39445313 139.343125 16.62875 139.53390625 15.83984375 139.73046875 C-3.62843673 142.79544585 -22.67901593 138.21754937 -38.83984375 127.0859375 C-52.89599347 116.17289903 -62.23931585 101.60770301 -65.83984375 84.15234375 C-66.06671875 83.05921875 -66.29359375 81.96609375 -66.52734375 80.83984375 C-68.21872112 60.88159083 -64.47796079 41.75315962 -51.50390625 26.00390625 C-50.95476563 25.39289062 -50.405625 24.781875 -49.83984375 24.15234375 C-49.14632812 23.35570313 -48.4528125 22.5590625 -47.73828125 21.73828125 C-35.36102391 8.39342073 -18.07450425 0.96960889 0 0 Z M-31.83984375 38.15234375 C-41.37985582 49.56524163 -44.97719775 62.43173344 -43.83984375 77.15234375 C-41.30862957 90.23536642 -34.78782012 101.41938362 -23.83984375 109.15234375 C-11.72540213 116.24410944 0.08221436 118.94347838 14.03515625 116.6875 C25.1916623 113.66594628 36.20688027 107.31291337 42.30712891 97.26269531 C49.20695324 84.87629885 52.27503202 73.00700732 49.51171875 58.82421875 C45.70035026 46.38026352 38.4541594 36.06528229 27.19921875 29.3984375 C7.41618085 19.05843658 -16.09026602 21.35497706 -31.83984375 38.15234375 Z " fill="#000000" transform="translate(589.83984375,13.84765625)"/>
+        <path d="M0 0 C71.57328386 0 71.57328386 0 84.1953125 12.10546875 C93.82090604 22.4236788 96.55491876 33.00485241 96.2421875 46.83984375 C95.76580516 57.36506352 91.34443467 66.88989131 83.68359375 74.21484375 C80.23121361 76.99608574 77.42083819 79.18169587 73 80 C75.70293535 85.91800583 78.84087761 91.50231835 82.3125 97 C82.72081055 97.64670654 83.12912109 98.29341309 83.54980469 98.9597168 C84.4799625 100.43088129 85.41049141 101.9018112 86.34130859 103.37255859 C89.41999603 108.24933724 92.47943507 113.13775292 95.52084351 118.0378418 C96.25541971 119.21849119 96.99257478 120.39754006 97.73233032 121.57495117 C98.77828071 123.24009549 99.81510587 124.9109611 100.8515625 126.58203125 C101.45822754 127.55374268 102.06489258 128.5254541 102.68994141 129.52661133 C104 132 104 132 104 135 C94.75183714 137.06996435 85.00394204 138.61741596 76 135 C68.89990235 129.11071423 65.00382014 119.58384992 61.05078125 111.46484375 C60.70764389 110.76668549 60.36450653 110.06852722 60.01097107 109.34921265 C57.99259636 105.19622882 56.17592973 101.03771009 54.58822632 96.69998169 C52.87749564 93.48966823 50.32829027 90.79495552 48 88 C40.41 87.67 32.82 87.34 25 87 C25 102.84 25 118.68 25 135 C16.75 135 8.5 135 0 135 C0 90.45 0 45.9 0 0 Z M25 22 C25 35.86 25 49.72 25 64 C32.425 64.12375 32.425 64.12375 40 64.25 C41.54558594 64.28641602 43.09117187 64.32283203 44.68359375 64.36035156 C52.70105732 64.42500853 59.30476011 64.41236655 65.50341797 58.5871582 C70.66402746 52.85059603 71.45403548 47.47122314 71.31640625 40.01171875 C70.73015773 34.43150131 68.62236577 30.71507239 64.8125 26.6875 C56.34787705 21.60872623 48.11521423 21.62094601 38.4375 21.8125 C34.003125 21.874375 29.56875 21.93625 25 22 Z " fill="#000000" transform="translate(418,17)"/>
+        <path d="M0 0 C8.25 0 16.5 0 25 0 C25.33 20.13 25.66 40.26 26 61 C32.12362923 54.3196772 37.86861589 47.97226066 43.48828125 40.98046875 C47.10955901 36.68336933 50.97999731 32.6357683 54.84033203 28.55419922 C58.26850841 24.91077604 61.55111119 21.21468572 64.6875 17.3125 C65.409375 16.4565625 66.13125 15.600625 66.875 14.71875 C69.10830568 11.99014425 69.10830568 11.99014425 70.9375 8.65625 C73.41044658 4.77603105 75.67432026 1.83733785 80 0 C89.88086565 -1.49987485 100.07726327 -0.73258255 110 0 C107.15093326 4.52737684 104.0025061 8.32764865 100.3125 12.1875 C96.5734727 16.16216362 92.97102575 20.17053073 89.5625 24.4375 C84.98548893 30.14000559 80.02185282 35.4320965 75.0234375 40.76171875 C72.09077865 43.89067216 69.22404134 47.06787164 66.4375 50.328125 C65.46123897 51.46355902 64.45995204 52.57785131 63.4375 53.671875 C61.8276251 55.38123616 61.8276251 55.38123616 60 58 C60.3604566 61.01863549 61.51142175 63.03744307 63.265625 65.4765625 C63.97235352 66.46849609 63.97235352 66.46849609 64.69335938 67.48046875 C65.20705078 68.18816406 65.72074219 68.89585938 66.25 69.625 C66.78431641 70.37136719 67.31863281 71.11773437 67.86914062 71.88671875 C69.57277414 74.26268261 71.28537758 76.63195692 73 79 C74.08866189 80.5077257 75.17720557 82.01553676 76.265625 83.5234375 C77.88959968 85.77198008 79.51441254 88.01989547 81.14160156 90.26611328 C85.29406148 96.00264144 89.38773428 101.77845196 93.45629883 107.57470703 C96.14189694 111.39317333 98.85553679 115.18847295 101.60546875 118.9609375 C102.20294922 119.78142578 102.80042969 120.60191406 103.41601562 121.44726562 C104.57410179 123.03436717 105.73542964 124.61910969 106.90039062 126.20117188 C107.42181641 126.91595703 107.94324219 127.63074219 108.48046875 128.3671875 C108.94348389 128.99737793 109.40649902 129.62756836 109.88354492 130.27685547 C111 132 111 132 112 135 C86.627988 137.67010221 86.627988 137.67010221 79.61083984 133.62158203 C75.77653842 129.87997121 73.53722246 125.23322233 71.25292969 120.44189453 C69.14119484 116.3262336 66.33780169 112.74840947 63.5625 109.0625 C62.48141221 107.57506556 61.40330096 106.08546334 60.328125 104.59375 C59.78736328 103.84738281 59.24660156 103.10101563 58.68945312 102.33203125 C55.72789201 98.24404978 52.76991867 94.15347878 49.8125 90.0625 C49.25957275 89.29881104 48.70664551 88.53512207 48.13696289 87.74829102 C47.62383545 87.03858154 47.11070801 86.32887207 46.58203125 85.59765625 C46.13061768 84.97383057 45.6792041 84.35000488 45.21411133 83.70727539 C44.11300446 82.15890613 43.05391339 80.58087009 42 79 C38.66489696 80.11170101 37.89635827 80.99468142 35.6875 83.625 C34.85798828 84.60339844 34.85798828 84.60339844 34.01171875 85.6015625 C33.34785156 86.39304687 32.68398438 87.18453125 32 88 C31.51137985 88.47316147 31.0227597 88.94632294 30.51933289 89.43382263 C26.59394834 93.43725291 25.30449296 96.29921553 25.16775513 101.89170837 C25.17684906 102.73053055 25.18594299 103.56935272 25.1953125 104.43359375 C25.18160614 105.31153091 25.16789978 106.18946808 25.15377808 107.0940094 C25.1166304 109.87570149 25.12018243 112.65559611 25.125 115.4375 C25.10686247 117.33271001 25.08605647 119.22789647 25.0625 121.12304688 C25.00580534 125.74973627 25.00425192 130.37178316 25 135 C16.75 135 8.5 135 0 135 C0 90.45 0 45.9 0 0 Z " fill="#000000" transform="translate(802,17)"/>
+        <path d="M0 0 C2.90968978 3.50504417 4.75754765 7.40855882 6.66796875 11.5078125 C7.01959579 12.25282013 7.37122284 12.99782776 7.73350525 13.76541138 C8.88914257 16.21660631 10.03832661 18.67076886 11.1875 21.125 C11.99747452 22.84622145 12.80786419 24.5672476 13.61865234 26.28808594 C15.27971924 29.81554502 16.93815959 33.34421976 18.59423828 36.87402344 C20.78611243 41.54578231 22.9836236 46.21486164 25.18359375 50.8828125 C27.81137003 56.45963503 30.4363405 62.03776591 33.05859375 67.6171875 C35.73487313 73.31150541 38.41483649 79.00407319 41.09765625 84.6953125 C44.75004482 92.44404494 48.39689791 100.1953609 52.03735352 107.94970703 C52.68282896 109.32447314 53.32850178 110.6991466 53.97436523 112.07373047 C55.84551856 116.05644629 57.71291056 120.04088141 59.57437134 124.02813721 C60.4153562 125.82761824 61.2597565 127.62550182 62.10424805 129.42333984 C62.60480713 130.49793457 63.10536621 131.5725293 63.62109375 132.6796875 C64.27742798 134.08323486 64.27742798 134.08323486 64.94702148 135.51513672 C66 138 66 138 67 142 C58.09 142 49.18 142 40 142 C38.185 138.08125 36.37 134.1625 34.5 130.125 C33.92572266 128.89023926 33.35144531 127.65547852 32.75976562 126.38330078 C32.31310547 125.41376465 31.86644531 124.44422852 31.40625 123.4453125 C30.94541016 122.45031738 30.48457031 121.45532227 30.00976562 120.43017578 C29 118 29 118 29 116 C9.86 116 -9.28 116 -29 116 C-29.33 117.65 -29.66 119.3 -30 121 C-30.70954729 122.71651665 -31.47507908 124.41060619 -32.28515625 126.08203125 C-32.68871338 126.9222583 -33.09227051 127.76248535 -33.50805664 128.62817383 C-34.02102295 129.67900146 -34.53398926 130.7298291 -35.0625 131.8125 C-36.691875 135.174375 -38.32125 138.53625 -40 142 C-48.91 142 -57.82 142 -67 142 C-65.57061865 137.71185594 -64.16483519 134.06039744 -62.19921875 130.0546875 C-61.64145752 128.91088623 -61.08369629 127.76708496 -60.5090332 126.58862305 C-60.21292145 125.98513031 -59.91680969 125.38163757 -59.61172485 124.75985718 C-58.01043254 121.49419375 -56.42286308 118.22188236 -54.8359375 114.94921875 C-54.51073624 114.27879044 -54.18553497 113.60836212 -53.85047913 112.9176178 C-50.76468509 106.54123596 -47.77814205 100.12058156 -44.8125 93.6875 C-38.7479872 80.5491346 -32.54829126 67.47714509 -26.32763672 54.41210938 C-25.51654806 52.7083588 -24.70551302 51.0045827 -23.89453125 49.30078125 C-23.49184021 48.45476349 -23.08914917 47.60874573 -22.67425537 46.73709106 C-19.79305767 40.67918267 -16.92933889 34.61320649 -14.07421875 28.54296875 C-13.68052094 27.70649811 -13.28682312 26.87002747 -12.88119507 26.00820923 C-10.60297399 21.16737891 -10.60297399 21.16737891 -8.32971191 16.32421875 C-7.30387071 14.13575751 -6.27523334 11.94863035 -5.24609375 9.76171875 C-4.94491135 9.11679977 -4.64372894 8.4718808 -4.3334198 7.80741882 C-3.03188885 5.04729945 -1.69782499 2.54673749 0 0 Z M0 53 C-2.5683121 58.51534399 -5.13167816 64.0329484 -7.69042969 69.55273438 C-8.56210964 71.43129894 -9.43515269 73.30923162 -10.30957031 75.18652344 C-11.56411444 77.88052182 -12.81378506 80.57673322 -14.0625 83.2734375 C-14.45622803 84.11619232 -14.84995605 84.95894714 -15.25561523 85.82723999 C-15.61598877 86.60789825 -15.9763623 87.38855652 -16.34765625 88.19287109 C-16.66742432 88.88126068 -16.98719238 89.56965027 -17.31665039 90.27890015 C-18.12300659 92.00117438 -18.12300659 92.00117438 -18 94 C-5.79 94 6.42 94 19 94 C17.32419376 88.94676856 17.32419376 88.94676856 15.30419922 84.10595703 C14.98401825 83.4056839 14.66383728 82.70541077 14.33395386 81.98391724 C13.99429596 81.24930267 13.65463806 80.51468811 13.3046875 79.7578125 C12.95238068 78.98944061 12.60007385 78.22106873 12.23709106 77.42941284 C11.11929018 74.99326599 9.99721593 72.55911572 8.875 70.125 C8.11299744 68.46627619 7.35127571 66.80742333 6.58984375 65.1484375 C4.72980915 61.09745775 2.86594137 57.04826219 1 53 C0.67 53 0.34 53 0 53 Z " fill="#000000" transform="translate(76,10)"/>
+        <path d="M0 0 C3.38517486 2.76212059 4.87679464 6.53853931 6.66796875 10.41015625 C7.01959579 11.15657883 7.37122284 11.9030014 7.73350525 12.67204285 C8.89093463 15.13271713 10.03918709 17.5975599 11.1875 20.0625 C11.99727332 21.78837265 12.80766546 23.51395508 13.61865234 25.23925781 C15.28055612 28.77723838 16.93891701 32.31684514 18.59423828 35.85791016 C20.78251961 40.53804626 22.98051275 45.21353385 25.18359375 49.88671875 C27.81285198 55.46476046 30.43955176 61.04398812 33.0625 66.625 C36.06585641 73.01504142 39.07329941 79.40314771 42.08273315 85.79032898 C44.74096937 91.43281753 47.39458735 97.07746746 50.04666138 102.72285461 C52.055821 106.99775105 54.07262218 111.2689545 56.0944519 115.53787231 C57.41890299 118.3368339 58.73872169 121.13796346 60.05755615 123.9395752 C60.68070541 125.26061449 61.3058762 126.5807023 61.9331665 127.89978027 C62.79403888 129.71064298 63.6472216 131.52515535 64.5 133.33984375 C64.9846875 134.36456787 65.469375 135.38929199 65.96875 136.44506836 C67 139 67 139 67 142 C58.42 142 49.84 142 41 142 C39.7625 139.545625 38.525 137.09125 37.25 134.5625 C36.86875977 133.80912354 36.48751953 133.05574707 36.09472656 132.27954102 C33.56350632 127.23717929 31.29788372 122.17023836 29 117 C10.19 117 -8.62 117 -28 117 C-33.445 128.88 -33.445 128.88 -39 141 C-40 142 -40 142 -42.50024414 142.11352539 C-43.58426514 142.10828857 -44.66828613 142.10305176 -45.78515625 142.09765625 C-46.95498047 142.09443359 -48.12480469 142.09121094 -49.33007812 142.08789062 C-50.56177734 142.07951172 -51.79347656 142.07113281 -53.0625 142.0625 C-54.91584961 142.05573242 -54.91584961 142.05573242 -56.80664062 142.04882812 C-59.87114117 142.03699608 -62.93554721 142.02051173 -66 142 C-65.37678861 137.98175724 -64.0925027 134.79205905 -62.296875 131.15234375 C-61.73589111 130.00531982 -61.17490723 128.8582959 -60.59692383 127.67651367 C-60.29670319 127.06891205 -59.99648254 126.46131042 -59.68716431 125.83529663 C-58.06878619 122.55801374 -56.47071912 119.27084105 -54.87109375 115.984375 C-54.54280075 115.31085495 -54.21450775 114.6373349 -53.87626648 113.94340515 C-50.77262492 107.56261163 -47.78115373 101.13212713 -44.8125 94.6875 C-38.74812389 81.54833231 -32.54620263 68.47667099 -26.32763672 55.40991211 C-25.51657596 53.70557859 -24.70554086 52.00123286 -23.89453125 50.296875 C-23.49184021 49.45065079 -23.08914917 48.60442657 -22.67425537 47.7325592 C-17.50923719 36.87334763 -12.38149435 25.99652356 -7.25488281 15.11914062 C-6.91471634 14.39780945 -6.57454987 13.67647827 -6.22407532 12.93328857 C-5.59344042 11.59596043 -4.96319266 10.25844963 -4.3334198 8.92071533 C-2.92271406 5.92945317 -1.49628739 2.94949637 0 0 Z M0 52 C-2.24563632 57.01548335 -4.48754282 62.03261104 -6.72607422 67.05126953 C-7.48743134 68.75680008 -8.24978911 70.46188431 -9.01318359 72.16650391 C-10.11301568 74.62284337 -11.20918798 77.08078825 -12.3046875 79.5390625 C-12.81417435 80.67379501 -12.81417435 80.67379501 -13.33395386 81.83145142 C-13.65413483 82.5517453 -13.9743158 83.27203918 -14.30419922 84.01416016 C-14.72389481 84.95347885 -14.72389481 84.95347885 -15.15206909 85.91177368 C-16.22742897 88.56009654 -17.09611877 91.2883563 -18 94 C-5.79 94 6.42 94 19 94 C17.30917136 88.91507597 17.30917136 88.91507597 15.30419922 84.01416016 C14.82392776 82.93371933 14.82392776 82.93371933 14.33395386 81.83145142 C13.99429596 81.07496307 13.65463806 80.31847473 13.3046875 79.5390625 C12.95238068 78.74849457 12.60007385 77.95792664 12.23709106 77.1434021 C11.11901816 74.63608709 9.99707198 72.13052752 8.875 69.625 C8.11302418 67.91808349 7.35130271 66.2110534 6.58984375 64.50390625 C4.72950382 60.33461729 2.86568986 56.16689753 1 52 C0.67 52 0.34 52 0 52 Z " fill="#000000" transform="translate(342,10)"/>
+        <path d="M0 0 C1.02642687 0.97285553 2.04228212 1.95943455 3 3 C1.67879172 5.93230193 0.25361803 7.98664899 -2.0390625 10.234375 C-2.61914062 10.80800781 -3.19921875 11.38164063 -3.796875 11.97265625 C-4.40015625 12.55917969 -5.0034375 13.14570312 -5.625 13.75 C-6.23601562 14.35199219 -6.84703125 14.95398438 -7.4765625 15.57421875 C-8.97988624 17.05405305 -10.48934856 18.52764676 -12 20 C-14.93356627 18.6187244 -17.48668613 17.00394678 -20.125 15.125 C-30.35787871 8.21865117 -40.77024685 6.04265438 -53 7 C-65.79198619 9.58200413 -77.06507936 15.57353249 -84.65625 26.3515625 C-91.91815781 37.8495832 -94.43795444 49.6166278 -91.9375 63.125 C-90.1327761 70.54258079 -87.2957481 77.72187622 -81.80859375 83.1796875 C-80 85 -80 85 -80 87 C-79.4225 87.27070312 -78.845 87.54140625 -78.25 87.8203125 C-75.98833002 89.00611863 -74.05953997 90.36935146 -72 91.875 C-60.63292505 99.40384185 -47.77873044 100.97797048 -34.5625 98.3046875 C-28.77913399 96.54902282 -23.91805167 94.01176393 -19.03515625 90.46484375 C-16.78091083 88.84230626 -14.3816471 87.42898826 -12 86 C-7.05 90.95 -2.1 95.9 3 101 C-2.03898315 111.07796629 -13.46214377 116.37858724 -23.75 119.8125 C-41.89904172 125.67866516 -61.20174138 124.30484592 -78.4375 116.1875 C-83.76355419 113.30855179 -88.4627335 110.00104409 -93 106 C-93.75023437 105.34386719 -94.50046875 104.68773437 -95.2734375 104.01171875 C-106.50564792 93.52704452 -115.04864986 78.11944643 -116.17700195 62.55908203 C-116.70717214 40.48625938 -113.49372977 21.85429027 -98 5 C-71.03902847 -23.13522987 -30.05991811 -23.09639751 0 0 Z " fill="#000000" transform="translate(787,31)"/>
+        <path d="M0 0 C298.65 0 597.3 0 905 0 C905 2.31 905 4.62 905 7 C606.35 7 307.7 7 0 7 C0 4.69 0 2.38 0 0 Z " fill="#000000" transform="translate(9,181)"/>
+        <path d="M0 0 C3.25375735 4.15269859 5.45282151 8.58408056 7.75 13.3125 C8.38615234 14.55676758 8.38615234 14.55676758 9.03515625 15.82617188 C11.53562778 20.98593967 12.70012066 24.28785216 11 30 C9.72647001 33.11856197 8.26781058 36.1188509 6.75 39.125 C4.12269364 44.37961273 1.72148939 49.61410155 -0.3359375 55.12109375 C-3.01087733 62.21549939 -6.15566412 69.03739487 -9.40136719 75.88354492 C-10.3713877 77.92987957 -11.33469128 79.97926746 -12.296875 82.02929688 C-15.89897302 89.68182001 -19.60612918 97.26925859 -23.45605469 104.80029297 C-25.10594009 108.21955262 -26.5025483 111.64831164 -27.875 115.1875 C-31.43637659 124.36191579 -35.72883834 133.13410382 -40 142 C-48.91 142 -57.82 142 -67 142 C-65.57061865 137.71185594 -64.16483519 134.06039744 -62.19921875 130.0546875 C-61.64145752 128.91088623 -61.08369629 127.76708496 -60.5090332 126.58862305 C-60.21292145 125.98513031 -59.91680969 125.38163757 -59.61172485 124.75985718 C-58.01043254 121.49419375 -56.42286308 118.22188236 -54.8359375 114.94921875 C-54.51073624 114.27879044 -54.18553497 113.60836212 -53.85047913 112.9176178 C-50.76468509 106.54123596 -47.77814205 100.12058156 -44.8125 93.6875 C-38.7479872 80.5491346 -32.54829126 67.47714509 -26.32763672 54.41210938 C-25.51654806 52.7083588 -24.70551302 51.0045827 -23.89453125 49.30078125 C-23.49184021 48.45476349 -23.08914917 47.60874573 -22.67425537 46.73709106 C-19.79305767 40.67918267 -16.92933889 34.61320649 -14.07421875 28.54296875 C-13.68052094 27.70649811 -13.28682312 26.87002747 -12.88119507 26.00820923 C-10.60297399 21.16737891 -10.60297399 21.16737891 -8.32971191 16.32421875 C-7.30387071 14.13575751 -6.27523334 11.94863035 -5.24609375 9.76171875 C-4.94491135 9.11679977 -4.64372894 8.4718808 -4.3334198 7.80741882 C-3.03188885 5.04729945 -1.69782499 2.54673749 0 0 Z " fill="#984F8F" transform="translate(76,10)"/>
+      </svg>
+    </div>
+    <h1>Grow Your Portfolio in<br><span class="gradient-text">KDMC &amp; Navi Mumbai</span></h1>
+    <p>5 AI-powered plays for Mr. Rohit Bishnoi &amp; the ANAROCK team. Pragmatic solutions combining human capital and AI tools.</p>
+  </div>
+  <div class="hero-scroll-indicator"><span class="line"></span><span>Scroll</span></div>
+</section>
+
+<!-- ═══ PLAY 1 — Building Intro ═══ -->
+<section class="building-section" id="play1">
+  <div class="section-content left">
+    <div class="section-number">01</div>
+    <div class="sec-tag">Micro-Team Activation</div>
+    <h2>LeadAI + Human "Micro-Teams" per Micro-Market</h2>
+    <p>Assign 1 BSM growth associate + 2 channel partners to each of the 12 KDMC micro-markets. LeadAI scores incoming leads by micro-market, budget, and intent — turning raw data into focused action.</p>
+    <div class="sec-tags"><span class="gold">12 Micro-Markets</span><span>Weekly Leaderboard</span><span>₹30K Bonus Pool</span></div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 1 — Mockup ═══ -->
+<section class="mockup-section">
+  <div class="mockup-container">
+    <div class="mockup-content">
+      <div class="module-tag">Play 1</div>
+      <h2>LeadAI Micro-Team Dashboard</h2>
+      <div class="tagline">"1 BSM associate + 2 CPs per micro-market"</div>
+      <p>LeadAI scores every incoming lead by micro-market, budget, and purchase intent. Weekly leaderboard with ₹15k/10k/5k bonus pool drives competition. Monday sync (15 min), Friday scorecard auto-generated.</p>
+      <ul class="mockup-features">
+        <li>Lead scoring by micro-market &amp; intent</li>
+        <li>Weekly leaderboard with bonus pool</li>
+        <li>Monday sync &amp; Friday scorecard auto-gen</li>
+        <li>12 micro-market coverage map</li>
+      </ul>
+      <a href="#" class="mockup-cta" onclick="event.preventDefault();return false">Launch LeadAI Dashboard →</a>
+    </div>
+    <div class="mockup-visual" style="max-height:360px">
+      <div class="mockup-screen">
+        <div class="mockup-topbar">
+          <div class="logo-pill"><span class="dot"></span>LeadAI Micro-Teams</div>
+          <div class="nav-pills"><span class="active">Leads</span><span>Leaderboard</span><span>Scorecards</span></div>
+        </div>
+        <div class="lead-dashboard">
+          <div class="lead-sidebar">
+            <div class="stat"><div class="stat-value">1,247</div><div class="stat-label">Scored Leads (KDMC)</div></div>
+            <div class="stat"><div class="stat-value">87.3%</div><div class="stat-label">Intent Match Rate</div></div>
+            <div class="stat"><div class="stat-value">12</div><div class="stat-label">Active Micro-Teams</div></div>
+          </div>
+          <div class="lead-rows">
+            <div class="lead-row"><div class="avatar">AP</div><div class="info"><div class="name">Asha Patil · Dombivli E</div><div class="detail">Budget ₹65L · 3 BHK · High Intent</div></div><div class="score">96%</div></div>
+            <div class="lead-row"><div class="avatar">RK</div><div class="info"><div class="name">Rahul Khanna · Ulwe</div><div class="detail">Budget ₹48L · 2 BHK · Site Visit Ready</div></div><div class="score">91%</div></div>
+            <div class="lead-row"><div class="avatar">SM</div><div class="info"><div class="name">Sunita Mehta · Panvel</div><div class="detail">Budget ₹72L · 2 BHK · Budget Match</div></div><div class="score">88%</div></div>
+            <div class="lead-row"><div class="avatar">VJ</div><div class="info"><div class="name">Vijay Joshi · Kharghar</div><div class="detail">Budget ₹1.1Cr · 3 BHK · Premium</div></div><div class="score">84%</div></div>
+            <div class="leaderboard-strip">
+              <div class="lb-entry"><div class="rank">#1</div><div class="lb-name">Team Ulwe</div><div class="lb-pts">₹15K</div></div>
+              <div class="lb-entry"><div class="rank">#2</div><div class="lb-name">Team Panvel</div><div class="lb-pts">₹10K</div></div>
+              <div class="lb-entry"><div class="rank">#3</div><div class="lb-name">Team D.East</div><div class="lb-pts">₹5K</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 2 — Building Intro ═══ -->
+<section class="building-section" id="play2">
+  <div class="section-content right">
+    <div class="section-number">02</div>
+    <div class="sec-tag">Price Intelligence</div>
+    <h2>PriceAI-Powered Battlecards for Channel Partners</h2>
+    <p>Weekly micro-market price trend cards — KDMC avg: ₹6,200–₹14,500/sqft; Navi Mumbai: ₹8,500–₹18,200/sqft. PriceAI + MarketAI auto-PDF every Monday 9 AM. Partners carry these to site visits.</p>
+    <div class="sec-tags"><span>Auto-PDF Monday 9 AM</span><span>0.1% Brokerage Bonus</span><span class="gold">Battlecard Data</span></div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 2 — Mockup ═══ -->
+<section class="mockup-section">
+  <div class="mockup-container">
+    <div class="mockup-content">
+      <div class="module-tag">Play 2</div>
+      <h2>PriceAI Weekly Battlecards</h2>
+      <div class="tagline">"Micro-market data your partners carry to every site visit"</div>
+      <p>Every Monday at 9 AM, PriceAI + MarketAI generates battlecards with micro-market price trends, competitor pricing, and inventory availability. 0.1% extra brokerage for deals closed using battlecard data.</p>
+      <ul class="mockup-features">
+        <li>Weekly price trend cards per micro-market</li>
+        <li>Auto-PDF generation every Monday 9 AM</li>
+        <li>Competitor pricing overlay</li>
+        <li>0.1% brokerage bump on battlecard deals</li>
+      </ul>
+      <a href="#" class="mockup-cta" onclick="event.preventDefault();return false">View Battlecards →</a>
+    </div>
+    <div class="mockup-visual" style="max-height:340px">
+      <div class="mockup-screen">
+        <div class="mockup-topbar">
+          <div class="logo-pill"><span class="dot"></span>PriceAI Battlecards</div>
+          <div class="nav-pills"><span class="active">KDMC</span><span>Navi Mumbai</span><span>Trends</span></div>
+        </div>
+        <div class="battlecard-layout">
+          <div class="bc-header-strip" style="grid-column:span 2"><h4>Weekly Price Intelligence — 16 Jun 2026</h4><span class="bc-auto">Auto-generated Mon 9 AM</span></div>
+          <div class="bc-card" style="position:relative"><div class="bc-badge">KDMC</div><div class="bc-area">Dombivli East</div><div class="bc-price">₹6,200<span class="u">/sqft</span></div><div class="bc-trend up">▲ 5% QoQ</div><div class="bc-bar"><div class="bc-bar-fill" style="width:65%;background:linear-gradient(90deg,var(--brand-purple),var(--gold))"></div></div><div class="bc-meta">Metro 12 impact zone · 3 new launches</div></div>
+          <div class="bc-card" style="position:relative"><div class="bc-badge">NM</div><div class="bc-area">Ulwe</div><div class="bc-price">₹8,900<span class="u">/sqft</span></div><div class="bc-trend up">▲ 8% QoQ</div><div class="bc-bar"><div class="bc-bar-fill" style="width:85%;background:linear-gradient(90deg,var(--brand-purple),var(--gold))"></div></div><div class="bc-meta">NMIA gateway · 50K+ airport jobs</div></div>
+          <div class="bc-card" style="position:relative"><div class="bc-badge">KDMC</div><div class="bc-area">Taloja</div><div class="bc-price">₹6,300<span class="u">/sqft</span></div><div class="bc-trend up">▲ 4% QoQ</div><div class="bc-bar"><div class="bc-bar-fill" style="width:55%;background:linear-gradient(90deg,var(--brand-purple),var(--gold))"></div></div><div class="bc-meta">Metro terminus · Budget entry play</div></div>
+          <div class="bc-card" style="position:relative"><div class="bc-badge">NM</div><div class="bc-area">Kharghar</div><div class="bc-price">₹14,500<span class="u">/sqft</span></div><div class="bc-trend up">▲ 6% QoQ</div><div class="bc-bar"><div class="bc-bar-fill" style="width:95%;background:linear-gradient(90deg,var(--brand-purple),var(--gold))"></div></div><div class="bc-meta">ICP incoming · Premium corridor</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 3 — Building Intro ═══ -->
+<section class="building-section" id="play3">
+  <div class="section-content left">
+    <div class="section-number">03</div>
+    <div class="sec-tag">Metro Micro-Campaigns</div>
+    <h2>CampaignAI + SiteAI: "Metro Launch" Micro-Campaigns</h2>
+    <p>Trigger: Metro Line 5 (Dec 2026), Metro 12, Ring Road milestones. 2-week burst campaigns per station catchment (500m radius). CampaignAI builds creatives, SiteAI identifies unsold inventory.</p>
+    <div class="sec-tags"><span class="gold">₹50K/Station Budget</span><span>500m Radius Targeting</span><span>1:1 Partner Match</span></div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 3 — Mockup ═══ -->
+<section class="mockup-section">
+  <div class="mockup-container">
+    <div class="mockup-content">
+      <div class="module-tag">Play 3</div>
+      <h2>Metro Launch Campaign Engine</h2>
+      <div class="tagline">"Station-by-station burst campaigns with ₹50K per station"</div>
+      <p>CampaignAI builds creatives automatically. SiteAI identifies unsold inventory near each station. ₹50k campaign budget per station, partners matched 1:1. 2-week burst windows aligned to metro milestones.</p>
+      <ul class="mockup-features">
+        <li>Metro milestone triggers (Line 5, 12, Ring)</li>
+        <li>2-week burst campaigns per station</li>
+        <li>500m radius catchment targeting</li>
+        <li>₹50K budget per station, 1:1 partner match</li>
+      </ul>
+      <a href="#" class="mockup-cta" onclick="event.preventDefault();return false">Open Campaign Engine →</a>
+    </div>
+    <div class="mockup-visual" style="max-height:340px">
+      <div class="mockup-screen">
+        <div class="mockup-topbar">
+          <div class="logo-pill"><span class="dot"></span>CampaignAI + SiteAI</div>
+          <div class="nav-pills"><span class="active">Active</span><span>Queued</span><span>Completed</span></div>
+        </div>
+        <div class="campaign-grid">
+          <div class="cg-card"><div class="cg-trigger">Metro Line 5</div><div class="cg-station">Bhiwandi Station</div><div class="cg-radius">500m catchment · 2,340 leads</div><div class="cg-budget">Budget: ₹50,000 · CP: Ravi Sharma</div><div class="cg-status live">LIVE</div><div class="cg-bar"><div class="cg-bar-fill" style="width:72%"></div></div></div>
+          <div class="cg-card"><div class="cg-trigger">Metro Line 5</div><div class="cg-station">Kalyan Junction</div><div class="cg-radius">500m catchment · 3,120 leads</div><div class="cg-budget">Budget: ₹50,000 · CP: Priya Verma</div><div class="cg-status queued">QUEUED</div><div class="cg-bar"><div class="cg-bar-fill" style="width:30%"></div></div></div>
+          <div class="cg-card"><div class="cg-trigger">Metro 12</div><div class="cg-station">Dombivli East</div><div class="cg-radius">500m catchment · 1,890 leads</div><div class="cg-budget">Budget: ₹50,000 · CP: Amit Deshmukh</div><div class="cg-status queued">QUEUED</div><div class="cg-bar"><div class="cg-bar-fill" style="width:15%"></div></div></div>
+          <div class="cg-card"><div class="cg-trigger">Ring Road</div><div class="cg-station">Kalyan West</div><div class="cg-radius">500m catchment · 2,780 leads</div><div class="cg-budget">Budget: ₹50,000 · CP: Neha Kulkarni</div><div class="cg-status live">LIVE</div><div class="cg-bar"><div class="cg-bar-fill" style="width:88%"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 4 — Building Intro ═══ -->
+<section class="building-section" id="play4">
+  <div class="section-content right">
+    <div class="section-number">04</div>
+    <div class="sec-tag">Deal Closure Sprint</div>
+    <h2>DealAI + DocuAI: "Fast-Track Closure" Sprint</h2>
+    <p>30-day sprint on 50 oldest open deals. DealAI flags stuck stages, DocuAI auto-generates checklists. 2 dedicated closure associates (rotational from BSM pool). ₹25k bonus per deal closed.</p>
+    <div class="sec-tags"><span class="gold">50 Oldest Deals</span><span>₹25K Per Close</span><span>₹1L Team Bonus</span></div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 4 — Mockup ═══ -->
+<section class="mockup-section">
+  <div class="mockup-container">
+    <div class="mockup-content">
+      <div class="module-tag">Play 4</div>
+      <h2>DealAI Fast-Track Closure Sprint</h2>
+      <div class="tagline">"30 days, 50 deals, ₹25K per close"</div>
+      <p>DealAI flags deals stuck at each stage. DocuAI auto-generates closure checklists — title verification, loan docs, society NOCs. 2 dedicated closure associates rotational from the BSM pool. ₹1L team bonus if 30+ deals closed.</p>
+      <ul class="mockup-features">
+        <li>30-day sprint on 50 oldest deals</li>
+        <li>DealAI stuck-stage flagging</li>
+        <li>DocuAI auto-checklist generation</li>
+        <li>₹25K/deal close + ₹1L team bonus</li>
+      </ul>
+      <a href="#" class="mockup-cta" onclick="event.preventDefault();return false">Open Sprint Tracker →</a>
+    </div>
+    <div class="mockup-visual" style="max-height:360px">
+      <div class="mockup-screen">
+        <div class="mockup-topbar">
+          <div class="logo-pill"><span class="dot"></span>DealAI Sprint Tracker</div>
+          <div class="nav-pills"><span class="active">Stuck</span><span>Moving</span><span>Closed</span></div>
+        </div>
+        <div class="sprint-layout">
+          <div class="sprint-list">
+            <div class="sprint-item"><div class="deal-avatar">MP</div><div class="deal-info"><div class="deal-name">Mehta Property — Ulwe</div><div class="deal-detail">₹72L · 2 BHK · Stuck: Loan Approval (28 days)</div></div><div class="deal-stage stuck">STUCK</div></div>
+            <div class="sprint-item"><div class="deal-avatar">SK</div><div class="deal-info"><div class="deal-name">Sharma Kitchen — Kharghar</div><div class="deal-detail">₹1.1Cr · 3 BHK · Stuck: Title Verify (35 days)</div></div><div class="deal-stage stuck">STUCK</div></div>
+            <div class="sprint-item"><div class="deal-avatar">RP</div><div class="deal-info"><div class="deal-name">Rao Project — Dombivli</div><div class="deal-detail">₹58L · 2 BHK · Moving: Registry (3 days)</div></div><div class="deal-stage moving">MOVING</div></div>
+            <div class="sprint-item"><div class="deal-avatar">GT</div><div class="deal-info"><div class="deal-name">Gupta Tower — Panvel</div><div class="deal-detail">₹89L · 3 BHK · Stuck: Society NOC (21 days)</div></div><div class="deal-stage stuck">STUCK</div></div>
+            <div class="sprint-item"><div class="deal-avatar">NB</div><div class="deal-info"><div class="deal-name">Nair Block — Taloja</div><div class="deal-detail">₹45L · 1 BHK · Moving: Agreement (5 days)</div></div><div class="deal-stage moving">MOVING</div></div>
+          </div>
+          <div class="sprint-summary">
+            <div class="ss-title">Sprint Progress — Day 14 of 30</div>
+            <div class="sprint-stat"><span class="label">Target Deals</span><span class="val">50</span></div>
+            <div class="sprint-stat"><span class="label">Closed So Far</span><span class="val green">18</span></div>
+            <div class="sprint-stat"><span class="label">Still Stuck</span><span class="val" style="color:#f87171">19</span></div>
+            <div class="sprint-stat"><span class="label">Team Bonus Track</span><span class="val gold">₹18 × ₹25K</span></div>
+            <div class="sprint-progress">
+              <div class="sp-bar"><div class="sp-fill" style="width:36%"></div></div>
+              <div class="sp-label"><span>18/50 closed</span><span>36%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 5 — Building Intro ═══ -->
+<section class="building-section" id="play5">
+  <div class="section-content left">
+    <div class="section-number">05</div>
+    <div class="sec-tag">Partner Performance</div>
+    <h2>TalentAI: "Partner Productivity Index" Dashboard</h2>
+    <p>Monthly scorecard per channel partner: leads, site visits, offers, closures, response time. TalentAI builds it, CampaignAI auto-emails partners their rank. Bottom 20 get 30-day improvement plan or exit.</p>
+    <div class="sec-tags"><span class="gold">Preferred Partner Badge</span><span>0.15% Brokerage Bump</span><span>Auto-Ranked Monthly</span></div>
+  </div>
+</section>
+
+<!-- ═══ PLAY 5 — Mockup ═══ -->
+<section class="mockup-section">
+  <div class="mockup-container">
+    <div class="mockup-content">
+      <div class="module-tag">Play 5</div>
+      <h2>TalentAI Partner Productivity Index</h2>
+      <div class="tagline">"Monthly scorecard · Top 10 rewarded · Bottom 20 exit"</div>
+      <p>Every channel partner gets a monthly scorecard: leads received, site visits, offers made, closures, and response time. TalentAI builds it, CampaignAI auto-emails ranks. Top 10 get "Preferred Partner" badge, priority inventory, and 0.15% brokerage bump.</p>
+      <ul class="mockup-features">
+        <li>Monthly partner scorecard generation</li>
+        <li>Auto-email with rank &amp; benchmarks</li>
+        <li>Preferred Partner badge for top 10</li>
+        <li>Bottom 20: 30-day improvement or exit</li>
+      </ul>
+      <a href="#" class="mockup-cta" onclick="event.preventDefault();return false">Open Partner Dashboard →</a>
+    </div>
+    <div class="mockup-visual" style="max-height:360px">
+      <div class="mockup-screen">
+        <div class="mockup-topbar">
+          <div class="logo-pill"><span class="dot"></span>TalentAI Partner Index</div>
+          <div class="nav-pills"><span class="active">Top 10</span><span>Bottom 20</span><span>All Partners</span></div>
+        </div>
+        <div class="partner-layout">
+          <div class="partner-card" style="position:relative"><div class="p-rank">#1</div><div class="p-name">Ravi Sharma Associates</div><div class="p-metrics"><span class="p-metric">Leads: 342</span><span class="p-metric">Visits: 89</span><span class="p-metric">Closures: 14</span></div><div class="p-score-bar"><div class="p-score-fill" style="width:96%"></div></div><div class="p-badge preferred">Preferred Partner</div></div>
+          <div class="partner-card" style="position:relative"><div class="p-rank">#2</div><div class="p-name">Priya Verma Realty</div><div class="p-metrics"><span class="p-metric">Leads: 298</span><span class="p-metric">Visits: 74</span><span class="p-metric">Closures: 11</span></div><div class="p-score-bar"><div class="p-score-fill" style="width:88%"></div></div><div class="p-badge preferred">Preferred Partner</div></div>
+          <div class="partner-card" style="position:relative"><div class="p-rank">#18</div><div class="p-name">Sunil Patil &amp; Co</div><div class="p-metrics"><span class="p-metric">Leads: 67</span><span class="p-metric">Visits: 12</span><span class="p-metric">Closures: 1</span></div><div class="p-score-bar"><div class="p-score-fill" style="width:22%"></div></div><div class="p-badge improve">Improvement Plan</div></div>
+          <div class="partner-card" style="position:relative"><div class="p-rank">#20</div><div class="p-name">Kumar Associates</div><div class="p-metrics"><span class="p-metric">Leads: 45</span><span class="p-metric">Visits: 8</span><span class="p-metric">Closures: 0</span></div><div class="p-score-bar"><div class="p-score-fill" style="width:12%"></div></div><div class="p-badge improve">Exit Review</div></div>
+          <div style="grid-column:span 2" class="partner-summary">
+            <div class="ps-card"><div class="ps-val">156</div><div class="ps-label">Total Partners</div></div>
+            <div class="ps-card"><div class="ps-val">72%</div><div class="ps-label">Response Rate Target</div></div>
+            <div class="ps-card"><div class="ps-val">14</div><div class="ps-label">Preferred Partners</div></div>
+            <div class="ps-card"><div class="ps-val">22</div><div class="ps-label">Under Improvement</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ IMPLEMENTATION TIMELINE ═══ -->
+<section class="scroll-section" id="timeline">
+  <div class="section-header">
+    <h2>Implementation Timeline</h2>
+    <p>First-week execution plan — Monday through Friday to activate all 5 growth plays.</p>
+  </div>
+  <div class="timeline-week">
+    <div class="tw-day">
+      <div class="tw-dot"></div>
+      <div class="tw-body">
+        <div class="tw-label">Monday</div>
+        <div class="tw-task">Pull LeadAI Scores, Assign Micro-Teams</div>
+        <div class="tw-detail">Pull lead scores for all 12 KDMC micro-markets from LeadAI. Assign 1 BSM growth associate + 2 channel partners per micro-market. Send Monday sync invites (15 min, all teams).</div>
+      </div>
+    </div>
+    <div class="tw-day">
+      <div class="tw-dot"></div>
+      <div class="tw-body">
+        <div class="tw-label">Tuesday</div>
+        <div class="tw-task">Configure PriceAI Weekly Auto-Email</div>
+        <div class="tw-detail">Set up PriceAI + MarketAI auto-PDF generation for every Monday 9 AM. Map 12 micro-market price feeds. Assign battlecard distribution to all channel partners.</div>
+      </div>
+    </div>
+    <div class="tw-day">
+      <div class="tw-dot"></div>
+      <div class="tw-body">
+        <div class="tw-label">Wednesday</div>
+        <div class="tw-task">Pick 3 Metro Line 5 Stations for Pilot</div>
+        <div class="tw-detail">Select Bhiwandi, Kalyan Junction, and Dombivli East as pilot stations. Set ₹50K budget per station. Match 1:1 with channel partners. Configure 2-week burst campaign windows.</div>
+      </div>
+    </div>
+    <div class="tw-day">
+      <div class="tw-dot"></div>
+      <div class="tw-body">
+        <div class="tw-label">Thursday</div>
+        <div class="tw-task">Build DealAI Sprint List (50 Oldest Deals)</div>
+        <div class="tw-detail">Pull the 50 oldest open deals from CRM. DealAI flags stuck stages. Assign 2 rotational closure associates from BSM pool. Set up DocuAI auto-checklists for each deal.</div>
+      </div>
+    </div>
+    <div class="tw-day">
+      <div class="tw-dot"></div>
+      <div class="tw-body">
+        <div class="tw-label">Friday</div>
+        <div class="tw-task">Launch TalentAI Partner Dashboard, Announce Bonuses</div>
+        <div class="tw-detail">Activate the Partner Productivity Index dashboard. Auto-email scorecards to all 156 channel partners. Announce: Preferred Partner badge, ₹15k/10k/5k leaderboard pool, and 30-day improvement plan for bottom 20.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="cta-section" id="cta">
+  <div>
+    <div style="font-family:var(--font-head);font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--brand-purple-light);margin-bottom:12px">BSM Growth Playbook — ANAROCK</div>
+    <h2>Ready to Execute the 5 Plays?</h2>
+    <p>Shishir Kamble &amp; the BSM team have the playbook. 5 AI-powered plays to grow the KDMC &amp; Navi Mumbai portfolio — starting Monday.</p>
+    <div class="cta-buttons">
+      <a href="#" class="cta-primary" onclick="event.preventDefault();alert('Growth playbook activated. BSM team will execute Week 1 plan.')">Start Week 1 Execution →</a>
+      <a href="#" class="cta-secondary" onclick="event.preventDefault();alert('Downloading the 5-Play Growth Playbook.')">Download Playbook</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <span>&copy; 2026 ANAROCK Property Consultants. <span style="color:var(--brand-purple-light)">Values Over Value</span></span>
+    <div><a href="https://anarock.com" target="_blank">anarock.com</a> &nbsp;&middot;&nbsp; <a href="https://anarock.ai" target="_blank">anarock.ai</a></div>
+  </div>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Preloader
+(function(){if(document.readyState==='complete'){setTimeout(hideLoader,600);return}function hideLoader(){const l=document.getElementById('loader');if(l)l.classList.add('hidden')}window.addEventListener('load',()=>setTimeout(hideLoader,600))})();
+
+// Progress Bar
+const progressBar=document.getElementById('progress-bar');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  progressBar.style.width=Math.min(window.scrollY/h*100,100)+'%';
+});
+
+// Nav scroll effect
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  navbar.classList.toggle('scrolled',window.scrollY>60);
+});
+
+// Three.js Background Scene
+(function(){
+  const container=document.getElementById('canvas-container');
+  if(!container)return;
+  const w=container.offsetWidth,h=window.innerHeight;
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x050408,.0012);
+  const camera=new THREE.PerspectiveCamera(50,w/h,.1,1000);
+  camera.position.set(0,1.2,2.8);camera.lookAt(0,0,0);
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+  renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  container.appendChild(renderer.domElement);
+
+  // Terrain
+  const size=3,seg=150;
+  const geo=new THREE.PlaneGeometry(size,size,seg,seg);
+  geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position.array;
+  const cols=new Float32Array(pos.length);
+  for(let i=0;i<pos.length;i+=3){
+    const x=pos[i],z=pos[i+2];
+    const h1=Math.sin(x*4)*Math.cos(z*4.8)*.012;
+    const h2=Math.sin(x*9+z*8)*.006;
+    const h3=Math.sin(x*14)*Math.cos(z*16)*.003;
+    const h4=Math.exp(-((x+.3)**2+(z+.2)**2)*10)*.035;
+    const h5=Math.exp(-((x-.6)**2+(z-.5)**2)*14)*.025;
+    const ht=h1+h2+h3+h4+h5;
+    pos[i+1]=ht;
+    const el=ht+.04;
+    if(el<.015){cols[i]=.015;cols[i+1]=.035;cols[i+2]=.12}
+    else if(el<.035){cols[i]=.06;cols[i+1]=.12;cols[i+2]=.06}
+    else if(el<.055){cols[i]=.12+el*1.2;cols[i+1]=.06+el*.3;cols[i+2]=.18+el*1.2}
+    else{cols[i]=.03+el*.4;cols[i+1]=.12+el*.8;cols[i+2]=.03+el*.2}
+  }
+  geo.setAttribute('color',new THREE.BufferAttribute(cols,3));
+  geo.computeVertexNormals();
+  const terrain=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.75}));
+  terrain.position.y=-.12;scene.add(terrain);
+
+  const wire=new THREE.Mesh(geo.clone(),new THREE.MeshBasicMaterial({color:0x9f5295,wireframe:true,transparent:true,opacity:.04}));
+  wire.position.y=-.11;scene.add(wire);
+
+  // Growth nodes
+  const nodeData=[
+    {x:-.3,z:-.15,c:0x9f5295},{x:-.2,z:-.08,c:0x9f5295},{x:-.08,z:.02,c:0xd46be0},
+    {x:.12,z:.18,c:0x4ade80},{x:.25,z:.28,c:0x00d4f5},{x:.35,z:.38,c:0xfacc15},
+    {x:-.38,z:-.33,c:0xd46be0},{x:-.42,z:-.38,c:0xd46be0},{x:-.32,z:-.42,c:0xd46be0},
+    {x:.42,z:.45,c:0x4ade80}
+  ];
+  const ng=new THREE.Group();
+  nodeData.forEach(n=>{
+    const s=new THREE.Mesh(new THREE.SphereGeometry(.016,16,16),new THREE.MeshBasicMaterial({color:n.c,transparent:true,opacity:.7}));
+    s.position.set(n.x,.01,n.z);ng.add(s);
+    const r=new THREE.Mesh(new THREE.RingGeometry(.022,.04,32),new THREE.MeshBasicMaterial({color:n.c,transparent:true,opacity:.12,side:THREE.DoubleSide}));
+    r.position.set(n.x,.005,n.z);r.rotation.x=-Math.PI/2;ng.add(r);
+  });
+  scene.add(ng);
+
+  // Particles
+  const pc=600;
+  const pg=new THREE.BufferGeometry();
+  const pp=new Float32Array(pc*3);
+  for(let i=0;i<pc*3;i++){pp[i]=(Math.random()-.5)*3.5;if(i%3===1)pp[i]=Math.random()*.25+.08}
+  pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  const pt=new THREE.Points(pg,new THREE.PointsMaterial({color:0x9f5295,size:.003,transparent:true,opacity:.3}));
+  scene.add(pt);
+
+  let t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=.004;
+    terrain.rotation.y=Math.sin(t*.08)*.015;
+    wire.rotation.y=terrain.rotation.y;
+    ng.rotation.y=terrain.rotation.y;
+    pt.rotation.y=terrain.rotation.y;
+    ng.children.forEach((c,i)=>{if(i%2){const s=1+Math.sin(t*2+i)*.12;c.scale.set(s,s,s);c.material.opacity=.08+Math.sin(t*2+i)*.04}});
+    camera.position.x=Math.sin(t*.04)*.04;
+    camera.lookAt(0,0,0);
+    renderer.render(scene,camera);
+  }
+  animate();
+  window.addEventListener('resize',()=>{
+    const w2=container.offsetWidth;const h2=window.innerHeight;
+    camera.aspect=w2/h2;camera.updateProjectionMatrix();renderer.setSize(w2,h2);
+  });
+})();
+
+// Smooth scroll nav
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',function(e){
+    const h=this.getAttribute('href');if(h==='#')return;
+    e.preventDefault();const t=document.querySelector(h);
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+</script>
+</body>
+</html>
